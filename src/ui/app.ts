@@ -205,8 +205,9 @@ const APP_MARKUP = `
           <fieldset class="verifier-choice">
             <legend>Verifier identity</legend>
             <label><input type="radio" name="verifier-id" value="same" checked /> Use the signer's current ID</label>
-            <label><input type="radio" name="verifier-id" value="default" /> Use RFC default <code>1234567812345678</code></label>
+            <label><input type="radio" name="verifier-id" value="default" /> Use the certificate-verification ID <code>1234567812345678</code></label>
           </fieldset>
+          <p class="note">RFC 8998 §3.2.1 specifies <code>1234567812345678</code> only when a client or server verifies the peer&rsquo;s SM2 certificate in the Certificate message. Every other use in a TLS 1.3 key exchange MUST use <code>TLSv1.3+GM+Cipher+Suite</code>, so this value is the certificate exception rather than a general default. In practice the identifier in a certificate signature depends on the issuing CA, which may choose another value, so an implementation has to confirm it.</p>
           <div class="verdict verdict-idle sticky-verdict" id="identity-verdict" data-state="idle" role="status" aria-live="polite"><span class="verdict-icon" aria-hidden="true">○</span><span><strong>WAIT — </strong>Select a verifier identity.</span></div>
           <div class="sticky-failure" id="identity-failure-log" role="log" aria-live="polite" hidden></div>
 
@@ -319,7 +320,15 @@ export function renderApp(root: HTMLElement): void {
         button.removeAttribute('aria-current');
       }
     }
-    required<HTMLElement>(root, `[data-pane="${paneNumber}"]`).focus({ preventScroll: true });
+    // Focus the pane so its aria-labelledby heading is announced, then bring
+    // that heading into view. preventScroll on its own left a keyboard user
+    // focused on a pane whose <h2> sat above the viewport -- measured 1246,
+    // 944 and 137 px above at 1280, 390 and 320 px -- so the announced
+    // destination was invisible. Scroll the pane rather than the heading so
+    // the panel chrome above the <h2> comes with it.
+    const pane = required<HTMLElement>(root, `[data-pane="${paneNumber}"]`);
+    pane.focus({ preventScroll: true });
+    pane.scrollIntoView({ block: 'start' });
   }
 
   function unlockPane(paneNumber: number): void {
@@ -389,7 +398,7 @@ export function renderApp(root: HTMLElement): void {
       activeSignature.trace.signature,
       verifierIdentity,
     );
-    const identityLabel = mode === 'same' ? 'the signer ID' : 'the RFC default ID';
+    const identityLabel = mode === 'same' ? 'the signer ID' : 'the certificate-verification ID';
     setVerdict(identityVerdict, result.accepted ? 'pass' : 'fail', result.accepted ? `Verifier accepts with ${identityLabel}; Z_A matches.` : `Verifier rejects with ${identityLabel}; it rebuilt a different Z_A.`);
     if (!result.accepted) {
       identityFailureLog.hidden = false;

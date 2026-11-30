@@ -17,12 +17,12 @@ Z_A = SM3(ENTL_A || ID_A || a || b || Gx || Gy || xA || yA)
 e   = SM3(Z_A || message)
 ```
 
-The security target is correct SM2 signatures and authenticated SM2 ciphertexts under strict point validation. It does not implement SM2 key exchange, SM4, SM3 internals, or a TLS handshake, and conformance tests do not make this code suitable for protecting real keys.
+The security target is correct SM2 signatures and SM2 ciphertexts whose C3 component carries an SM3 integrity check over the decrypted bytes, under strict point validation. That check establishes consistency of the recovered plaintext in the chosen layout, not who sent it: public-key encryption takes only the recipient's public key, so the signature path is the one that demonstrates public-key signer verification. It does not implement SM2 key exchange, SM4, SM3 internals, or a TLS handshake, and conformance tests do not make this code suitable for protecting real keys.
 
 ## Exhibits
 
-1. **The Curve** — Load RFC 8998's curveSM2 parameters and run the GM/T 0003.5 / GB/T 32918.5 Annex A signature and Annex C encryption fixtures byte-for-byte before later panes unlock.
-2. **The Signature** — Edit the signer ID, watch ENTL and all eight Z_A inputs assemble, sign a message, then verify with either the same ID or the RFC default `1234567812345678`.
+1. **The Curve** — Load RFC 8998's curveSM2 parameters and reproduce the GM/T 0003.5 / GB/T 32918.5-2017 Annex A signature and Annex C encryption fixtures before later panes unlock. The comparison is component-wise in this lab's teaching layout — the signature's `r` and `s`, and the ciphertext's `C1`, `C2` and `C3` — plus the verification results. The OpenSSL reference stores Annex C inside a DER wrapper, which this lab does not parse, so this is not a DER envelope interoperability claim.
+2. **The Signature** — Edit the signer ID, watch ENTL and all eight Z_A inputs assemble, sign a message, then verify with either the same ID or the certificate-verification ID `1234567812345678`.
 3. **The Ciphertext + The Break** — Regroup one ciphertext as standard `C1C3C2` or earlier-draft `C1C2C3`, execute matching and mismatched decoders, then enter the isolated broken path where two valid signatures reuse one nonce and reveal the private key.
 
 ## When to Use It
@@ -41,7 +41,7 @@ Run the published vectors, change the signing identity, cross the two ciphertext
 ## What Can Go Wrong
 
 - **Identity mismatch** — a signer and verifier that use different IDs compute different Z_A values and verification fails.
-- **Serialization mismatch** — `C1C3C2` bytes fed to a `C1C2C3` decoder fail the SM3 integrity check even though both layouts are valid conventions.
+- **Serialization mismatch** — for the demonstrated nonempty payload, `C1C3C2` bytes fed to a `C1C2C3` decoder fail the SM3 integrity check even though both layouts are valid conventions. An empty payload is the exception the exhibit already states: with zero C2 bytes the two orders serialize to the same bytes, so either decoder reads it.
 - **Nonce reuse** — two signatures over different messages under one `k` expose `d`; the recovered scalar re-derives the victim public key exactly.
 - **Malformed C1** — decryption rejects a point that is not on curveSM2 before deriving a shared point.
 - **Invalid private key** — SM2 excludes `d = n - 1` because `(1 + d)` would not be invertible modulo `n`.
@@ -60,7 +60,7 @@ This browser lab uses `@noble/curves` and JavaScript arithmetic, not OpenSSL. It
 
 ## Real-World Usage
 
-RFC 8998 defines the informational ShangMi TLS 1.3 profile: `TLS_SM4_GCM_SM3` (`0x00C6`), `TLS_SM4_CCM_SM3` (`0x00C7`), `sm2sig_sm3` (`0x0708`), and `curveSM2` (group `41`). Its certificate-signature default ID is the ASCII string `1234567812345678`; other SM2 contexts can use different IDs and must agree on them.
+RFC 8998 defines the informational ShangMi TLS 1.3 profile: `TLS_SM4_GCM_SM3` (`0x00C6`), `TLS_SM4_CCM_SM3` (`0x00C7`), `sm2sig_sm3` (`0x0708`), and `curveSM2` (group `41`). Its §3.2.1 identifier rules have two cases: `1234567812345678` is required only when a client or server verifies the peer's SM2 certificate in the Certificate message, and every other use in a TLS 1.3 key exchange MUST use `TLSv1.3+GM+Cipher+Suite`. The RFC also notes that the identifier in a certificate signature depends on the issuing CA, which may choose other values, so implementations should confirm it rather than assume either string.
 
 ## How to Run Locally
 
@@ -85,9 +85,9 @@ The Vite development URL is `http://localhost:5173/crypto-lab-sm2-forge/` when t
 ## Build & Verify
 
 - **12 unit tests** under `src/**/*.test.ts` cover curve construction, ENTL/Z_A, signing, verification, both ciphertext orders, malformed C1 rejection, and nonce-reuse recovery.
-- **2 published KAT fixtures** in [`src/sm2/fixtures.ts`](src/sm2/fixtures.ts) reproduce OpenSSL's executable pins of GM/T 0003.5 / GB/T 32918.5 Annex A and Annex C.
-- Every signature and encryption path is cross-checked with `@li0ard/sm2`; `sm-crypto` independently verifies the default ID and both cipher-mode serializations.
-- **7 rendered claims tests** in [`e2e/claims.spec.ts`](e2e/claims.spec.ts) check the page's verdicts, retirement behavior, ENTL computation, order mismatch, and both negative-claim fixtures.
+- **2 published KAT fixtures** in [`src/sm2/fixtures.ts`](src/sm2/fixtures.ts) pin the SM2 components of GM/T 0003.5 / GB/T 32918.5-2017 Annex A and Annex C as taken from OpenSSL's executable fixtures. They are stored as the bare `r`/`s` and `C1`/`C2`/`C3` values, not as the reference DER container.
+- Every signature and encryption path is cross-checked with `@li0ard/sm2`; `sm-crypto` independently verifies the certificate-verification ID and both cipher-mode serializations.
+- **12 rendered claims tests** in [`e2e/claims.spec.ts`](e2e/claims.spec.ts) check the page's verdicts, retirement behavior, ENTL computation, order mismatch, both negative-claim fixtures, and that Continue leaves the destination heading on screen at 1280, 390 and 320 px.
 - **2 full accessibility drives** in [`e2e/a11y.spec.ts`](e2e/a11y.spec.ts) scan desktop and 380px states with axe, arithmetic text contrast, non-text contrast, keyboard reachability, focus visibility, and reflow checks.
 
 ## Performance

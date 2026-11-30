@@ -37,7 +37,7 @@ test('one signature accepts only when the verifier rebuilds the same Z_A', async
   const signerDigest = await page.locator('#za-digest').innerText();
 
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
-  await page.getByLabel(/Use RFC default/).check();
+  await page.getByLabel(/certificate-verification ID/).check();
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'fail');
   await expect(page.locator('#identity-verdict')).toContainText('different Z_A');
   await expect(page.locator('#identity-failure-log')).toContainText('different Z_A');
@@ -45,7 +45,7 @@ test('one signature accepts only when the verifier rebuilds the same Z_A', async
   await page.getByLabel(/Use the signer's current ID/).check();
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
   await expect(page.locator('#identity-failure-log')).toBeVisible();
-  await page.getByLabel(/Use RFC default/).check();
+  await page.getByLabel(/certificate-verification ID/).check();
 
   await page.getByLabel('Signer identity').fill('1234567812345678');
   await expect(page.locator('#signature-output')).toBeHidden();
@@ -136,3 +136,41 @@ test('hidden panes remain hidden and the page has one banner landmark', async ({
   await expect(page.locator('#pane-signature')).toBeHidden();
   await expect(page.locator('#pane-ciphertext')).toBeHidden();
 });
+/**
+ * Catalog finding CL-SM2FORGE-20261129-002.
+ *
+ * showPane() focused the destination pane with `preventScroll: true` and never
+ * scrolled, so Continue left a keyboard user on a section whose <h2> was above
+ * the viewport: the Ciphertext heading measured 1246, 944 and 137 px above it
+ * at 1280, 390 and 320 px. Focus must land on the pane that is announced AND
+ * the heading that names it has to be on screen.
+ */
+for (const vp of [
+  { name: 'desktop', width: 1280, height: 800 },
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'narrow', width: 320, height: 568 },
+]) {
+  test(`Continue brings the destination heading into view at ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+
+    await unlockSignature(page);
+    await expect(page.locator('#pane-signature')).toBeFocused();
+    await expect(page.locator('#signature-title')).toBeInViewport();
+
+    await page.getByRole('button', { name: 'Build Z_A and sign' }).click();
+    await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
+    await page.getByRole('button', { name: 'Continue to ciphertext and nonce reuse' }).click();
+
+    await expect(page.locator('#pane-ciphertext')).toBeFocused();
+    await expect(page.locator('#ciphertext-title')).toBeInViewport();
+
+    // Pin the geometry the finding measured: the heading is no longer above
+    // the viewport. toBeInViewport alone would also pass a heading pushed off
+    // the bottom, which is not the behaviour being fixed.
+    const topOffset = await page.locator('#ciphertext-title').evaluate(
+      (el) => el.getBoundingClientRect().top,
+    );
+    expect(topOffset).toBeGreaterThanOrEqual(0);
+    expect(topOffset).toBeLessThan(vp.height);
+  });
+}

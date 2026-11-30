@@ -166,7 +166,7 @@ export async function driveAllStates(page: Page, viewportLabel: string): Promise
   await expect(page.locator('#identity-verdict')).toContainText('PASS');
   await scanAt('Z_A assembled and same identity accepted');
 
-  await page.getByLabel(/Use RFC default/).check();
+  await page.getByLabel(/certificate-verification ID/).check();
   await expect(page.locator('#identity-verdict')).toContainText('FAIL');
   await scanAt('default verifier identity rejected');
 
