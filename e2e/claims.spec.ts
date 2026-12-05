@@ -1,3 +1,5 @@
+import AxeBuilder from '@axe-core/playwright';
+import { createHash } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 
 async function unlockSignature(page: Page): Promise<void> {
@@ -28,6 +30,9 @@ test('the displayed ENTL equals the displayed UTF-8 identity bit length', async 
   await expect(page.locator('[data-part="ENTL"] .flow-detail')).toHaveText(
     `${independentlyCountedBits} identity bits`,
   );
+  const parts = await page.locator('#identity-flow .flow-value').allTextContents();
+  const digest = createHash('sm3').update(Buffer.from(parts.join(''), 'hex')).digest('hex');
+  await expect(page.locator('#za-digest')).toHaveText(digest);
 });
 
 test('one signature accepts only when the verifier rebuilds the same Z_A', async ({ page }) => {
@@ -174,3 +179,32 @@ for (const vp of [
     expect(topOffset).toBeLessThan(vp.height);
   });
 }
+
+test('a new ciphertext clears the previous order failure', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await unlockCiphertext(page);
+  const plain = page.getByLabel('Plaintext');
+  const wire = page.getByLabel('Bytes sent on the wire');
+  const decoder = page.getByLabel('Decoder expects');
+  const failure = page.locator('#order-failure-log');
+  await plain.fill('Library classroom');
+  await page.getByRole('button', { name: 'Encrypt once' }).click();
+  await decoder.selectOption('C1C2C3');
+  await expect(page.locator('#order-verdict')).toHaveAttribute('data-state', 'fail');
+  await expect(failure).toBeVisible();
+  await wire.selectOption('C1C2C3');
+  await expect(page.locator('#order-verdict')).toHaveAttribute('data-state', 'pass');
+  await expect(failure).toBeVisible();
+
+  await plain.fill('');
+  await expect(failure).toBeHidden();
+  await page.getByRole('button', { name: 'Encrypt once' }).click();
+  await wire.selectOption('C1C3C2');
+  await expect(page.locator('#order-verdict')).toHaveAttribute('data-state', 'pass');
+  await expect(page.locator('#order-verdict')).toContainText('identical wire bytes');
+  await expect(failure).toBeHidden();
+  await expect(failure).toBeEmpty();
+  const scan = await new AxeBuilder({ page }).include('#order-output')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

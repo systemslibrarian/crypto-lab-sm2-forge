@@ -484,7 +484,7 @@ export function renderApp(root: HTMLElement): void {
     const mismatch = wire !== expected;
     setVerdict(orderVerdict, 'fail', mismatch ? `ORDER MISMATCH: wire is ${wire}, decoder expects ${expected}. ${result.reason}` : result.reason);
     failureLog.hidden = false;
-    failureLog.textContent = `Last observed failure — ${mismatch ? `wire ${wire} vs decoder ${expected}` : result.code}: ${result.reason}`;
+    failureLog.textContent = `Last failure for this ciphertext — ${mismatch ? `wire ${wire} vs decoder ${expected}` : result.code}: ${result.reason}`;
   }
 
   encryptionMessage.addEventListener('input', () => {
@@ -504,6 +504,8 @@ export function renderApp(root: HTMLElement): void {
     const plaintext = encoder.encode(encryptionMessage.value);
     const result = encryptSm2(ANNEX_PUBLIC_KEY, plaintext);
     activeEncryption = { result, plaintextText: encryptionMessage.value };
+    failureLog.hidden = true;
+    failureLog.textContent = '';
     setHex(root, '#component-c1', result.c1);
     setHex(root, '#component-c2', result.c2);
     setHex(root, '#component-c3', result.c3);

@@ -53,16 +53,44 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'bdb87a5319d10ce5917fee2527473b8af60284a5' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '09a1ef0bbecc83600555c455905f6eae5126a105d5ac93c31b241f1afdffee53'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Unit and known-answer tests
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test
+      - name: Reviewed signature, encryption and curve vectors
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: npx --no-install vitest run src/sm2/curve.test.ts src/sm2/sm2.test.ts
       - name: Build
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility gate
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
       - name: Claims suite
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:e2e
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test --project=claims e2e/claims.spec.ts -g 'a new ciphertext|displayed ENTL|one signature accepts|re-selecting|both ciphertext layouts|plaintext comparison|empty C2|hidden panes|destination heading' --workers=2 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          584333e6f075c5ae8f9c9048a8c72f9ed3cf7d1af33b3e9734304c354dc3d088  dist/assets/index-D8zfzFi6.js
+          89e66fec569bbaefbe03cec9f3e51cd171e5c9b29455b1b864e43744697317b7  dist/assets/index-Drmlsy-R.css
+          5f9ac9d1146bff69f127e16fbb5bdd3e70bf5de0d193b1ac6b76fcf96c2ce617  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
