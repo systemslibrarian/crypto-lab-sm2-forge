@@ -208,3 +208,21 @@ test('a new ciphertext clears the previous order failure', async ({ page }) => {
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the opening reference check scopes what the two displayed results establish', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('.');
+  const gate = page.locator('.gate-panel');
+  await expect(page.getByText('REFERENCE CHECK 01', { exact: true })).toBeVisible();
+  await expect(gate).toContainText('reproduce the reference signature and ciphertext components');
+  await expect(gate).toContainText('does not certify SM2 conformance, wire interoperability, or resistance to side channels');
+  const next = gate.getByRole('button', { name: 'Continue to the identity digest' });
+  await expect(next).toBeDisabled();
+  await gate.getByRole('button', { name: 'Run published vectors' }).click();
+  await expect(gate.locator('#signature-kat')).toHaveAttribute('data-state', 'pass');
+  await expect(gate.locator('#encryption-kat')).toHaveAttribute('data-state', 'pass');
+  await expect(next).toBeEnabled();
+  const scan = await new AxeBuilder({ page }).include('.gate-panel')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

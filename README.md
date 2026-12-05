@@ -19,6 +19,8 @@ e   = SM3(Z_A || message)
 
 The security target is correct SM2 signatures and SM2 ciphertexts whose C3 component carries an SM3 integrity check over the decrypted bytes, under strict point validation. That check establishes consistency of the recovered plaintext in the chosen layout, not who sent it: public-key encryption takes only the recipient's public key, so the signature path is the one that demonstrates public-key signer verification. It does not implement SM2 key exchange, SM4, SM3 internals, or a TLS handshake, and conformance tests do not make this code suitable for protecting real keys.
 
+The opening known-answer checks establish agreement with two published examples. They do not certify SM2 conformance, interoperability with a wire format, or side-channel resistance.
+
 ## Exhibits
 
 1. **The Curve** — Load RFC 8998's curveSM2 parameters and reproduce the GM/T 0003.5 / GB/T 32918.5-2017 Annex A signature and Annex C encryption fixtures before later panes unlock. The comparison is component-wise in this lab's teaching layout — the signature's `r` and `s`, and the ciphertext's `C1`, `C2` and `C3` — plus the verification results. The OpenSSL reference stores Annex C inside a DER wrapper, which this lab does not parse, so this is not a DER envelope interoperability claim.
@@ -87,7 +89,7 @@ The Vite development URL is `http://localhost:5173/crypto-lab-sm2-forge/` when t
 - **12 unit tests** under `src/**/*.test.ts` cover curve construction, ENTL/Z_A, signing, verification, both ciphertext orders, malformed C1 rejection, and nonce-reuse recovery.
 - **2 published KAT fixtures** in [`src/sm2/fixtures.ts`](src/sm2/fixtures.ts) pin the SM2 components of GM/T 0003.5 / GB/T 32918.5-2017 Annex A and Annex C as taken from OpenSSL's executable fixtures. They are stored as the bare `r`/`s` and `C1`/`C2`/`C3` values, not as the reference DER container.
 - Every signature and encryption path is cross-checked with `@li0ard/sm2`; `sm-crypto` independently verifies the certificate-verification ID and both cipher-mode serializations.
-- **12 rendered claims tests** in [`e2e/claims.spec.ts`](e2e/claims.spec.ts) check the page's verdicts, retirement behavior, ENTL computation, order mismatch, both negative-claim fixtures, and that Continue leaves the destination heading on screen at 1280, 390 and 320 px.
+- **13 rendered claims tests** in [`e2e/claims.spec.ts`](e2e/claims.spec.ts) check the page's verdicts, retirement behavior, ENTL computation, order mismatch, both negative-claim fixtures, and that Continue leaves the destination heading on screen at 1280, 390 and 320 px.
 - **2 full accessibility drives** in [`e2e/a11y.spec.ts`](e2e/a11y.spec.ts) scan desktop and 380px states with axe, arithmetic text contrast, non-text contrast, keyboard reachability, focus visibility, and reflow checks.
 
 ## Performance

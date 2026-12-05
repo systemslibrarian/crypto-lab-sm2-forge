@@ -136,8 +136,8 @@ const APP_MARKUP = `
   <main class="lab-main">
     <section class="pane" id="pane-curve" data-pane="1" aria-labelledby="curve-title" tabindex="-1">
       <div class="pane-intro">
-        <p class="eyebrow">COMPLIANCE GATE 01</p>
-        <h2 id="curve-title">Build the specified curve before trusting the exhibit</h2>
+        <p class="eyebrow">REFERENCE CHECK 01</p>
+        <h2 id="curve-title">Check the specified curve against published examples</h2>
         <p>SM2 is a public-key system standardized in China for signatures, encryption, and key exchange. This lab uses its required 256-bit prime-field curve, then checks the published signature and encryption examples before exposing any controls.</p>
       </div>
       <div class="curve-grid">
@@ -156,7 +156,7 @@ const APP_MARKUP = `
         <div class="gate-panel">
           <p class="eyebrow">KNOWN-ANSWER TESTS</p>
           <h3 id="kat-title">Annex A + Annex C</h3>
-          <p>One fixed private key and nonce must reproduce the standards' bytes exactly. A round-trip alone is not enough.</p>
+          <p>The fixed classroom inputs must reproduce the reference signature and ciphertext components. Passing checks these examples. It does not certify SM2 conformance, wire interoperability, or resistance to side channels.</p>
           <button type="button" class="button button-primary" id="run-kats">Run published vectors</button>
           <div class="gate-results" aria-live="polite">
             <div class="verdict verdict-idle" id="signature-kat" data-state="idle"><span class="verdict-icon" aria-hidden="true">○</span><span><strong>WAIT — </strong>Annex A has not run.</span></div>
