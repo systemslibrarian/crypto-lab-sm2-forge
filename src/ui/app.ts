@@ -172,12 +172,13 @@ const APP_MARKUP = `
         <p class="eyebrow">HEADLINE MECHANISM 02</p>
         <h2 id="signature-title">The identity enters the hash before the message</h2>
         <p>SM2 computes a digest called Z_A from the signer's identity, curve parameters, and public key. The verifier must rebuild the same Z_A, so an otherwise unchanged signature fails under a different identity.</p>
+        <p id="signature-key-scope">This exercise signs with the published Annex A test key. The verdict checks the signature against the entered ID and that key. A separate trust check must link the verification key to the person or organization.</p>
       </div>
       <div class="signature-workbench">
         <form class="control-panel" id="signature-form">
           <div class="control">
             <label for="signer-id">Signer identity</label>
-            <input id="signer-id" name="signer-id" type="text" value="merchant@example.cn" maxlength="256" autocomplete="off" />
+            <input id="signer-id" name="signer-id" type="text" value="merchant@example.cn" maxlength="256" autocomplete="off" aria-describedby="signature-key-scope" />
             <span class="control-note">UTF-8 bytes; empty is valid. ENTL records this value's bit length.</span>
           </div>
           <div class="control">

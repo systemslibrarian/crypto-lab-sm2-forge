@@ -40,6 +40,9 @@ test('one signature accepts only when the verifier rebuilds the same Z_A', async
   await page.getByLabel('Signer identity').fill('non-default@example.cn');
   await page.getByRole('button', { name: 'Build Z_A and sign' }).click();
   const signerDigest = await page.locator('#za-digest').innerText();
+  const teachingScope = page.locator('#signature-key-scope');
+  await expect(teachingScope).toContainText('published Annex A test key', { timeout: 3000 });
+  await expect(teachingScope).toContainText('A separate trust check must link the verification key to the person or organization.');
 
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
   await page.getByLabel(/certificate-verification ID/).check();

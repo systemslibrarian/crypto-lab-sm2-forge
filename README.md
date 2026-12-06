@@ -24,7 +24,7 @@ The opening known-answer checks establish agreement with two published examples.
 ## Exhibits
 
 1. **The Curve** — Load RFC 8998's curveSM2 parameters and reproduce the GM/T 0003.5 / GB/T 32918.5-2017 Annex A signature and Annex C encryption fixtures before later panes unlock. The comparison is component-wise in this lab's teaching layout — the signature's `r` and `s`, and the ciphertext's `C1`, `C2` and `C3` — plus the verification results. The OpenSSL reference stores Annex C inside a DER wrapper, which this lab does not parse, so this is not a DER envelope interoperability claim.
-2. **The Signature** — Edit the signer ID, watch ENTL and all eight Z_A inputs assemble, sign a message, then verify with either the same ID or the certificate-verification ID `1234567812345678`.
+2. **The Signature** — Edit the signer ID, watch ENTL and all eight Z_A inputs assemble, sign a message, then verify with either the same ID or the certificate-verification ID `1234567812345678`. This workbench uses the published Annex A test key. The verdict checks the signature with that key and the selected ID. Establishing who owns a verification key requires separate evidence.
 3. **The Ciphertext + The Break** — Regroup one ciphertext as standard `C1C3C2` or earlier-draft `C1C2C3`, execute matching and mismatched decoders, then enter the isolated broken path where two valid signatures reuse one nonce and reveal the private key.
 
 ## When to Use It
