@@ -121,7 +121,7 @@ const APP_MARKUP = `
     </div>
     <aside class="cl-hero-why" aria-label="Why it matters">
       <span class="cl-hero-why-label">WHY IT MATTERS</span>
-      <p class="cl-hero-why-text">Adopting a national crypto suite is not a curve swap. SM2 signatures bind an identity, and two valid ciphertext serializations can still break interoperability.</p>
+      <p class="cl-hero-why-text">SM2 incorporates the configured signer ID into the signature digest. Verifying who signed requires a trusted verification key. Interoperability also requires agreement on the ciphertext byte order.</p>
     </aside>
   </div>
 
@@ -228,6 +228,7 @@ const APP_MARKUP = `
         <p class="eyebrow">INTEROPERABILITY + FAILURE 03</p>
         <h2 id="ciphertext-title">Same cryptogram, two byte orders, one fatal signing mistake</h2>
         <p>SM2 encryption produces a curve point C1, encrypted payload C2, and SM3 integrity digest C3. Standards and older implementations serialize those same components in different orders.</p>
+        <p id="ciphertext-integrity-scope">C3 lets the recipient check that the decrypted bytes are consistent with the ciphertext. Anyone with the recipient’s public key can create a ciphertext that passes this check.</p>
       </div>
 
       <section class="exhibit" aria-labelledby="orders-title">

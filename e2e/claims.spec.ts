@@ -77,6 +77,7 @@ test('re-selecting the same values does not retire a fresh signature', async ({ 
 
 test('both ciphertext layouts succeed, but a cross-order decoder names the mismatch', async ({ page }) => {
   await unlockCiphertext(page);
+  await expect(page.locator('#ciphertext-integrity-scope')).toContainText('Anyone with the recipient’s public key can create a ciphertext that passes this check.');
   await page.getByRole('button', { name: 'Encrypt once' }).click();
 
   await expect(page.locator('#roundtrip-c1c3c2')).toHaveAttribute('data-state', 'pass');
@@ -217,6 +218,7 @@ test('the opening reference check scopes what the two displayed results establis
   await page.goto('.');
   const gate = page.locator('.gate-panel');
   await expect(page.getByText('REFERENCE CHECK 01', { exact: true })).toBeVisible();
+  await expect(page.locator('.cl-hero-why-text')).toContainText('Verifying who signed requires a trusted verification key.');
   await expect(gate).toContainText('reproduce the reference signature and ciphertext components');
   await expect(gate).toContainText('does not certify SM2 conformance, wire interoperability, or resistance to side channels');
   const next = gate.getByRole('button', { name: 'Continue to the identity digest' });
