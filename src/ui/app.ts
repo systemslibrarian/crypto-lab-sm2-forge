@@ -228,7 +228,7 @@ const APP_MARKUP = `
         <p class="eyebrow">INTEROPERABILITY + FAILURE 03</p>
         <h2 id="ciphertext-title">Same cryptogram, two byte orders, one fatal signing mistake</h2>
         <p>SM2 encryption produces a curve point C1, encrypted payload C2, and SM3 integrity digest C3. Standards and older implementations serialize those same components in different orders.</p>
-        <p id="ciphertext-integrity-scope">C3 lets the recipient check that the decrypted bytes are consistent with the ciphertext. Anyone with the recipient’s public key can create a ciphertext that passes this check.</p>
+        <p id="ciphertext-integrity-scope"><code>C3 = SM3(x₂ || M || y₂)</code>, where <code>M</code> is the plaintext bytes and <code>x₂</code> and <code>y₂</code> are the coordinates of the shared curve point. The recipient recomputes C3 from the recovered bytes and the same point. Anyone with the recipient’s public key can create a ciphertext that passes this check. See <a href="https://datatracker.ietf.org/doc/html/draft-shen-sm2-ecdsa-02#section-7.2.1">Encryption step A7</a> in the earlier draft for the digest calculation.</p>
       </div>
 
       <section class="exhibit" aria-labelledby="orders-title">

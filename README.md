@@ -17,7 +17,7 @@ Z_A = SM3(ENTL_A || ID_A || a || b || Gx || Gy || xA || yA)
 e   = SM3(Z_A || message)
 ```
 
-The security target is correct SM2 signatures and SM2 ciphertexts whose C3 component carries an SM3 integrity check over the decrypted bytes, under strict point validation. That check establishes consistency of the recovered plaintext in the chosen layout, not who sent it: public-key encryption takes only the recipient's public key, so the signature path is the one that demonstrates public-key signer verification. It does not implement SM2 key exchange, SM4, SM3 internals, or a TLS handshake, and conformance tests do not make this code suitable for protecting real keys.
+The security target is correct SM2 signatures and SM2 ciphertexts under strict point validation. The C3 integrity check is `SM3(x₂ || M || y₂)`, where `M` is the plaintext bytes and `x₂`, `y₂` encode the shared curve point. The recipient recomputes C3 from the recovered bytes and the same point. See [encryption step A7](https://datatracker.ietf.org/doc/html/draft-shen-sm2-ecdsa-02#section-7.2.1) in the earlier draft for the digest calculation. Anyone with the recipient's public key can create a ciphertext that passes this check. The signature path demonstrates public-key signer verification. The lab does not implement SM2 key exchange, SM4, SM3 internals, or a TLS handshake, and conformance tests do not make this code suitable for protecting real keys.
 
 The opening known-answer checks establish agreement with two published examples. They do not certify SM2 conformance, interoperability with a wire format, or side-channel resistance.
 

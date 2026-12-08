@@ -77,7 +77,11 @@ test('re-selecting the same values does not retire a fresh signature', async ({ 
 
 test('both ciphertext layouts succeed, but a cross-order decoder names the mismatch', async ({ page }) => {
   await unlockCiphertext(page);
-  await expect(page.locator('#ciphertext-integrity-scope')).toContainText('Anyone with the recipient’s public key can create a ciphertext that passes this check.');
+  const scope = page.locator('#ciphertext-integrity-scope');
+  await expect(scope).toContainText('C3 = SM3(x₂ || M || y₂)');
+  await expect(scope).toContainText('the coordinates of the shared curve point');
+  await expect(scope).toContainText('Anyone with the recipient’s public key can create a ciphertext that passes this check.');
+  await expect(scope.getByRole('link', { name: 'Encryption step A7' })).toHaveAttribute('href', 'https://datatracker.ietf.org/doc/html/draft-shen-sm2-ecdsa-02#section-7.2.1');
   await page.getByRole('button', { name: 'Encrypt once' }).click();
 
   await expect(page.locator('#roundtrip-c1c3c2')).toHaveAttribute('data-state', 'pass');
@@ -208,7 +212,7 @@ test('a new ciphertext clears the previous order failure', async ({ page }) => {
   await expect(page.locator('#order-verdict')).toContainText('identical wire bytes');
   await expect(failure).toBeHidden();
   await expect(failure).toBeEmpty();
-  const scan = await new AxeBuilder({ page }).include('#order-output')
+  const scan = await new AxeBuilder({ page }).include('#order-output').include('#ciphertext-integrity-scope')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
