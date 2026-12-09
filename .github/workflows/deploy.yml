@@ -7,6 +7,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -52,47 +53,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '65432323787366df5447c3b92a17ea1143e96b49' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'c82d3dde699c8040d1d2e1daf4b8e248f01dc38d2ca0589fcaaf35d0c83da8a2'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          else
-            exit 1
-          fi
       - name: Unit and known-answer tests
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test
-      - name: Reviewed signature, encryption and curve vectors
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: npx --no-install vitest run src/sm2/curve.test.ts src/sm2/sm2.test.ts -t 'loads the exact|derives the Annex|encodes ENTL|independent Z_A|Annex A signature|different identity|k is zero|Annex C components|round-trips both|fails closed'
       - name: Build
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility gate
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
       - name: Claims suite
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:e2e
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test --project=claims e2e/claims.spec.ts -g 'opening reference check|a new ciphertext|displayed ENTL|one signature accepts|re-selecting|both ciphertext layouts|plaintext comparison|empty C2|destination heading|hidden panes' --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          39e9d65bbd74beb3497b79ae2ae8189b34cddf332a641259d50151fe6f87583d  dist/assets/index-CnI34Wl_.js
-          89e66fec569bbaefbe03cec9f3e51cd171e5c9b29455b1b864e43744697317b7  dist/assets/index-Drmlsy-R.css
-          de1a7ee942fb7cb60afbd87d66bad711c58ab089e73fc756b2333f22cc26e006  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/classroom-publication.json
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
