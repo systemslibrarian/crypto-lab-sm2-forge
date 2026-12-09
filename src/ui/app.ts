@@ -234,7 +234,11 @@ const APP_MARKUP = `
       <section class="exhibit" aria-labelledby="orders-title">
         <div class="exhibit-heading"><div><p class="eyebrow">BYTE-ORDER LAB</p><h3 id="orders-title">Encrypt once, regroup the same components</h3></div><span class="source-chip">GB/T order + early-draft order</span></div>
         <div class="control-row">
-          <div class="control control-grow"><label for="encryption-message">Plaintext</label><input id="encryption-message" type="text" value="encryption standard" /></div>
+          <div class="control control-grow">
+            <label for="encryption-message">Plaintext</label>
+            <input id="encryption-message" type="text" value="encryption standard" aria-describedby="encryption-payload-scope" />
+            <span class="control-note" id="encryption-payload-scope">Use nonempty plaintext for the standard encryption example. This workbench also accepts an empty field to show how a zero-byte C2 affects the byte layout.</span>
+          </div>
           <button type="button" class="button button-primary" id="encrypt-once">Encrypt once</button>
         </div>
         <div class="retired-status" id="encryption-retired" role="status" aria-live="polite" hidden></div>
@@ -476,7 +480,7 @@ export function renderApp(root: HTMLElement): void {
     if (result.ok) {
       const exact = equalBytes(result.plaintext, encoder.encode(activeEncryption.plaintextText));
       const description = activeEncryption.result.c2.length === 0
-        ? 'The encrypted payload C2 is empty, so both orders produce identical wire bytes.'
+        ? 'In this classroom case C2 is empty, so both orders produce identical wire bytes.'
         : `Decoder accepted ${expected}.`;
       setVerdict(orderVerdict, exact ? 'pass' : 'alarm',
         exact ? `${description} The plaintext matches byte-for-byte.` : 'Decoder returned different plaintext bytes.');
@@ -509,7 +513,7 @@ export function renderApp(root: HTMLElement): void {
     failureLog.hidden = true;
     failureLog.textContent = '';
     setHex(root, '#component-c1', result.c1);
-    setHex(root, '#component-c2', result.c2);
+    required<HTMLElement>(root, '#component-c2').textContent = bytesToHex(result.c2) || '0 bytes';
     setHex(root, '#component-c3', result.c3);
 
     for (const order of ['C1C3C2', 'C1C2C3'] as const) {

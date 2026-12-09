@@ -115,6 +115,11 @@ test('an empty C2 has identical wire bytes in both classroom layouts', async ({ 
   await page.getByLabel('Decoder expects').selectOption('C1C2C3');
   await expect(page.locator('#order-verdict')).toHaveAttribute('data-state', 'pass');
   await expect(page.locator('#order-verdict')).toContainText('identical wire bytes');
+  await expect(page.locator('#component-c2')).toHaveText('0 bytes');
+  await expect(page.locator('#order-verdict')).toContainText('classroom case');
+  await expect(page.locator('#encryption-payload-scope')).toContainText('Use nonempty plaintext for the standard encryption example');
+  const axe = await new AxeBuilder({ page }).include('[aria-labelledby="orders-title"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
 });
 
 test('nonce-reuse fixture has two accepted signatures and an exposed key', async ({ page }) => {

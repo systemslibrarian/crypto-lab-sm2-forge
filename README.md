@@ -43,7 +43,7 @@ Run the published vectors, change the signing identity, cross the two ciphertext
 ## What Can Go Wrong
 
 - **Identity mismatch** — a signer and verifier that use different IDs compute different Z_A values and verification fails.
-- **Serialization mismatch** — for the demonstrated nonempty payload, `C1C3C2` bytes fed to a `C1C2C3` decoder fail the SM3 integrity check even though both layouts are valid conventions. An empty payload is the exception the exhibit already states: with zero C2 bytes the two orders serialize to the same bytes, so either decoder reads it.
+- **Serialization mismatch** — for the demonstrated nonempty payload, `C1C3C2` bytes fed to a `C1C2C3` decoder fail the SM3 integrity check even though both layouts are valid conventions. The workbench also allows a zero-length KDF output as a classroom case. With zero C2 bytes the two orders serialize to the same 97 bytes and both workbench decoders accept them. Use a nonempty payload for the standard encryption example. GB/T 32918.4-2016 §6.1 step A5 and §7.1 step B4 require restarting or rejecting when the KDF produces an all-zero bit string.
 - **Nonce reuse** — two signatures over different messages under one `k` expose `d`; the recovered scalar re-derives the victim public key exactly.
 - **Malformed C1** — decryption rejects a point that is not on curveSM2 before deriving a shared point.
 - **Invalid private key** — SM2 excludes `d = n - 1` because `(1 + d)` would not be invertible modulo `n`.
