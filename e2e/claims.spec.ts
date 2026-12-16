@@ -108,6 +108,29 @@ test('the plaintext comparison preserves a leading UTF-8 byte-order mark', async
   await expect(page.locator('#roundtrip-c1c2c3')).toHaveAttribute('data-state', 'pass');
 });
 
+test('multiline plaintext keeps its line feed in both ciphertext orders', async ({ page }) => {
+  await unlockCiphertext(page);
+  const message = 'Café\n🔐';
+  const plaintext = page.getByRole('textbox', { name: 'Plaintext', exact: true });
+  await plaintext.fill(message);
+  await expect(plaintext).toHaveValue(message);
+  await page.getByRole('button', { name: 'Encrypt once' }).press('Enter');
+
+  const c2 = await page.locator('#component-c2').textContent();
+  expect(c2).toMatch(/^[0-9a-f]+$/);
+  expect(Buffer.from(c2!, 'hex')).toHaveLength(Buffer.byteLength(message, 'utf8'));
+  await expect(page.locator('#roundtrip-c1c3c2')).toHaveAttribute('data-state', 'pass');
+  await expect(page.locator('#roundtrip-c1c2c3')).toHaveAttribute('data-state', 'pass');
+  await expect(page.locator('#order-verdict')).toContainText('matches byte-for-byte');
+
+  await plaintext.fill(message.replace('\n', ''));
+  await expect(page.locator('#order-output')).toBeHidden();
+  await expect(page.locator('#encryption-retired')).toContainText('retired');
+  const scan = await new AxeBuilder({ page }).include('#encryption-message').include('#encryption-payload-scope')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('an empty C2 has identical wire bytes in both classroom layouts', async ({ page }) => {
   await unlockCiphertext(page);
   await page.locator('#encryption-message').fill('');

@@ -236,8 +236,8 @@ const APP_MARKUP = `
         <div class="control-row">
           <div class="control control-grow">
             <label for="encryption-message">Plaintext</label>
-            <input id="encryption-message" type="text" value="encryption standard" aria-describedby="encryption-payload-scope" />
-            <span class="control-note" id="encryption-payload-scope">Use nonempty plaintext for the standard encryption example. This workbench also accepts an empty field to show how a zero-byte C2 affects the byte layout.</span>
+            <textarea id="encryption-message" rows="3" aria-describedby="encryption-payload-scope">encryption standard</textarea>
+            <span class="control-note" id="encryption-payload-scope">Enter UTF-8 text. Each line break adds one LF byte. Use nonempty plaintext for the standard encryption example. An empty field shows how a zero-byte C2 affects the byte layout.</span>
           </div>
           <button type="button" class="button button-primary" id="encrypt-once">Encrypt once</button>
         </div>
@@ -458,7 +458,7 @@ export function renderApp(root: HTMLElement): void {
   });
   continueCiphertext.addEventListener('click', () => showPane(3));
 
-  const encryptionMessage = required<HTMLInputElement>(root, '#encryption-message');
+  const encryptionMessage = required<HTMLTextAreaElement>(root, '#encryption-message');
   const encryptOnce = required<HTMLButtonElement>(root, '#encrypt-once');
   const orderOutput = required<HTMLElement>(root, '#order-output');
   const encryptionRetired = required<HTMLElement>(root, '#encryption-retired');

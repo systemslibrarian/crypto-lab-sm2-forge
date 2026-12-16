@@ -40,6 +40,8 @@ The opening known-answer checks establish agreement with two published examples.
 
 Run the published vectors, change the signing identity, cross the two ciphertext layouts, and recover the demonstration key entirely in the browser.
 
+The encryption field accepts multiline plaintext. It encodes the browser text as UTF-8, with each line break represented as one LF byte. C2 has one encrypted byte per plaintext byte.
+
 ## What Can Go Wrong
 
 - **Identity mismatch** — a signer and verifier that use different IDs compute different Z_A values and verification fails.
