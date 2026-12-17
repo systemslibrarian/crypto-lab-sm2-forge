@@ -10,8 +10,10 @@ Lifecycle: Build → Teach → Look → Accessibility → README → Deploy.
   BEFORE signing. Z_A = H256(ENTL_A || ID_A || a || b || Gx || Gy || xA || yA).
   This is the single feature that separates SM2 signing from ECDSA — build the
   exhibit around it, not around "another curve signature."
-- The default signing identity when none is supplied is the ASCII string
-  1234567812345678 (RFC 8998 §3.2.1, citing GM/T 0009-2012). Confirm in RFC 8998.
+- RFC 8998 §3.2.1 specifies `1234567812345678` when verifying the peer’s
+  SM2 certificate in the TLS Certificate message and notes that CAs may
+  use other values. The RFC specifies `TLSv1.3+GM+Cipher+Suite` for other
+  uses in TLS 1.3 key exchange.
 - SM2 ciphertext has two byte orders in the wild: C1 || C3 || C2 (the GB/T
   32918.4-2016 / SM-standard order) and the older C1 || C2 || C3 (early draft).
   Same math, different serialization — a real interop break. Do not label either
@@ -51,7 +53,9 @@ Three panes, left to right, each gated on the one before.
 
 1. THE CURVE — build the SM2 recommended curve from the standard's parameters,
    run a full sign/verify and encrypt/decrypt against the GM/T 0003 Annex
-   vectors. Purpose: prove standard-compliance before the exhibit dissects it.
+   vectors. The gate checks the listed components and ordinary verification
+   results for those inputs. Broader conformance and wire compatibility
+   require separate evidence.
 2. THE SIGNATURE — the headline. Show Z_A being formed from the ID + curve
    params and hashed into the message; toggle the ID and watch the signature
    and the required verifier ID move together.
@@ -71,9 +75,9 @@ INV-2  Z_A is recomputed on screen from the displayed ID and curve parameters,
        Changing the ID in the signer and not the verifier must make verify FAIL
        — asserted against the rendered verdict, not a flag.
 INV-3  Encrypt→decrypt round-trips in BOTH orders. A ciphertext produced in
-       C1C3C2 fed to a C1C2C3 decoder must FAIL (and vice-versa), and the page
-       must name the order mismatch as the cause — this is the interop lesson,
-       executed not asserted.
+       C1C3C2 fed to a C1C2C3 decoder fails the integrity check for the
+       demonstrated nonempty payload. When C2 is empty the two layouts carry
+       identical wire bytes.
 INV-4  Nonce-reuse recovery: two signatures over different messages under one k
        recover d, and the recovered d re-derives the public key byte-for-byte.
        The page's REAL verifier accepts both signatures first.
@@ -118,7 +122,7 @@ PANE 2 — The Signature (HEADLINE)
   Show Z_A assembling: ENTL || ID || a || b || Gx || Gy || xA || yA, hashed by
   SM3, then prepended to the message before the signature equation. A single ID
   field the visitor edits. Two verifier toggles: "verify with same ID" (accepts)
-  and "verify with default ID 1234567812345678" (rejects, unless the signer used
+  and "verify with certificate-context ID 1234567812345678" (rejects, unless the signer used
   it). SHOW the ID flowing into the hash — do not narrate it in prose the picture
   already makes. The signature equation r = (e + x1) mod n, s = (1+d)^-1 (k - r d)
   mod n inside a <details> disclosure.
@@ -185,7 +189,7 @@ under a different ID.
   record them here; cross-check Gx,Gy against @noble/curves.
 - Read RFC 8998 and pin the SM cipher-suite codepoints, the sm2sig_sm3 scheme id,
   and the curveSM2 group id here before the real-world box claims any of them.
-- Confirm the default ID 1234567812345678 in RFC 8998 §3.2.1.
+- Check both TLS identifier contexts and the CA caveat in RFC 8998 §3.2.1.
 
 ## CI GATES (existing mechanisms — reference, do not reinvent)
 
@@ -204,7 +208,9 @@ under a different ID.
   Annex A = signature test vector, Annex C = encryption test vector.
 - GB/T 32905 / GM/T 0004, SM3 hash (used as SM2's required hash).
 - RFC 8998, "ShangMi (SM) Cipher Suites for TLS 1.3", P. Yang, ed., 2021 —
-  §3.2.1 for the default SM2 ID; §2–3 for the suites/scheme/group codepoints.
+  §3.2.1 for both TLS identifier contexts; §§2–3 for suites, signature scheme
+  and group codepoints.
 - OpenSSL `test/sm2_internal_test.c` — executable pin of the GM/T 0003 Annex A/C
-  vectors and the default ID; use as the fixture source and cross-check.
+  vectors and the IDs used by those fixtures; use as the fixture source and
+  cross-check.
 - @li0ard/sm2 (GB/T 32918-2016, pure TS) and sm-crypto — independent references.
