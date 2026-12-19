@@ -64,6 +64,37 @@ test('one signature accepts only when the verifier rebuilds the same Z_A', async
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
 });
 
+test('empty and multiline signing messages display their exact UTF-8 input', async ({ page }) => {
+  await unlockSignature(page);
+  const field = page.getByRole('textbox', { name: 'Message', exact: true });
+  const sign = page.getByRole('button', { name: 'Build Z_A and sign' });
+  await expect(field).toHaveAccessibleDescription('The message is encoded as UTF-8. An empty message adds zero bytes after Z_A.');
+
+  const expectDigest = async (message: Buffer): Promise<void> => {
+    const z = Buffer.from(await page.locator('#za-digest').innerText(), 'hex');
+    const digest = createHash('sm3').update(z).update(message).digest('hex');
+    await expect(page.locator('#message-digest')).toHaveText(digest);
+    await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
+  };
+
+  await field.fill('');
+  await sign.press('Enter');
+  await expect(page.locator('#message-bytes')).toHaveText('0 bytes');
+  await expectDigest(Buffer.alloc(0));
+
+  await field.fill('Café\n界');
+  await expect(page.locator('#signature-output')).toBeHidden();
+  await expect(page.locator('#signature-retired')).toContainText('retired');
+  await sign.press('Enter');
+  const bytes = '436166c3a90ae7958c';
+  await expect(page.locator('#message-bytes')).toHaveText(bytes);
+  await expectDigest(Buffer.from(bytes, 'hex'));
+
+  const result = await new AxeBuilder({ page }).include('#pane-signature')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations).toEqual([]);
+});
+
 test('re-selecting the same values does not retire a fresh signature', async ({ page }) => {
   await unlockSignature(page);
   await page.getByRole('button', { name: 'Build Z_A and sign' }).click();

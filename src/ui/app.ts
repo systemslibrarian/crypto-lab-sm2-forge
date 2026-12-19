@@ -183,7 +183,8 @@ const APP_MARKUP = `
           </div>
           <div class="control">
             <label for="signature-message">Message</label>
-            <textarea id="signature-message" name="signature-message" rows="3">Transfer 25 units</textarea>
+            <textarea id="signature-message" name="signature-message" rows="3" aria-describedby="signature-message-note">Transfer 25 units</textarea>
+            <span class="control-note" id="signature-message-note">The message is encoded as UTF-8. An empty message adds zero bytes after Z_A.</span>
           </div>
           <button type="submit" class="button button-primary">Build Z_A and sign</button>
           <div class="retired-status" id="signature-retired" role="status" aria-live="polite" hidden></div>
@@ -441,7 +442,7 @@ export function renderApp(root: HTMLElement): void {
 
     renderIdentityTrace(required<HTMLElement>(root, '#identity-flow'), identityTrace);
     setHex(root, '#za-digest', trace.identityDigest);
-    setHex(root, '#message-bytes', message);
+    required<HTMLElement>(root, '#message-bytes').textContent = bytesToHex(message) || '0 bytes';
     setHex(root, '#message-digest', trace.messageDigest);
     required<HTMLElement>(root, '#signature-r').textContent = trace.signature.r.toString(16).padStart(64, '0');
     required<HTMLElement>(root, '#signature-s').textContent = trace.signature.s.toString(16).padStart(64, '0');
