@@ -20,7 +20,9 @@ async function unlockCiphertext(page: Page): Promise<void> {
 test('the displayed ENTL equals the displayed UTF-8 identity bit length', async ({ page }) => {
   await unlockSignature(page);
   const identity = 'A界';
-  await page.getByLabel('Signer identity').fill(identity);
+  const field = page.getByLabel('Signer identity');
+  await expect(field).toHaveAccessibleDescription(/UTF-8 bytes; empty is valid.*ENTL records.*published Annex A test key/);
+  await field.fill(identity);
   await page.getByRole('button', { name: 'Build Z_A and sign' }).click();
 
   const entlHex = await page.locator('[data-part="ENTL"] .flow-value').innerText();

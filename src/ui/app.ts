@@ -178,8 +178,8 @@ const APP_MARKUP = `
         <form class="control-panel" id="signature-form">
           <div class="control">
             <label for="signer-id">Signer identity</label>
-            <input id="signer-id" name="signer-id" type="text" value="merchant@example.cn" maxlength="256" autocomplete="off" aria-describedby="signature-key-scope" />
-            <span class="control-note">UTF-8 bytes; empty is valid. ENTL records this value's bit length.</span>
+            <input id="signer-id" name="signer-id" type="text" value="merchant@example.cn" maxlength="256" autocomplete="off" aria-describedby="signer-id-note signature-key-scope" />
+            <span class="control-note" id="signer-id-note">UTF-8 bytes; empty is valid. ENTL records this value's bit length.</span>
           </div>
           <div class="control">
             <label for="signature-message">Message</label>
