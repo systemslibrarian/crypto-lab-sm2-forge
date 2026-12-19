@@ -294,3 +294,35 @@ test('the opening reference check scopes what the two displayed results establis
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('an interrupted ordinary signing attempt clears the old verdict and allows retry', async ({ page }) => {
+  await unlockSignature(page);
+  const sign = page.getByRole('button', { name: 'Build Z_A and sign' });
+  const result = page.locator('#signature-output');
+  const verdict = page.locator('#identity-verdict');
+  await sign.press('Enter');
+  await expect(verdict).toHaveAttribute('data-state', 'pass');
+  await page.evaluate(() => {
+    const original = crypto.getRandomValues;
+    crypto.getRandomValues = function () {
+      crypto.getRandomValues = original;
+      document.documentElement.dataset.auditRandomFailed = 'true';
+      throw new Error('Simulated local randomness failure');
+    };
+  });
+  await sign.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-audit-random-failed', 'true');
+  await expect(result).toBeHidden();
+  await expect(page.locator('#signature-retired')).toHaveText(
+    'Signing could not finish. No new signature was issued. Try signing again.',
+  );
+  await expect(sign).toBeFocused();
+  const audit = await new AxeBuilder({ page }).include('#signature-retired')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+
+  await sign.press('Enter');
+  await expect(result).toBeVisible();
+  await expect(verdict).toHaveAttribute('data-state', 'pass');
+  await expect(page.locator('#signature-retired')).toBeHidden();
+});

@@ -413,6 +413,13 @@ export function renderApp(root: HTMLElement): void {
     }
   }
 
+  function retireSignature(message: string): void {
+    activeSignature = undefined;
+    signatureOutput.hidden = true;
+    signatureRetired.hidden = false;
+    signatureRetired.textContent = message;
+  }
+
   function retireSignatureIfChanged(): void {
     if (!activeSignature) {
       return;
@@ -420,10 +427,7 @@ export function renderApp(root: HTMLElement): void {
     if (signerId.value === activeSignature.idText && signatureMessage.value === activeSignature.messageText) {
       return;
     }
-    activeSignature = undefined;
-    signatureOutput.hidden = true;
-    signatureRetired.hidden = false;
-    signatureRetired.textContent = 'Previous signature retired because the ID or message changed. Build Z_A again before verifying.';
+    retireSignature('Previous signature retired because the ID or message changed. Build Z_A again before verifying.');
   }
 
   signerId.addEventListener('input', retireSignatureIfChanged);
@@ -436,7 +440,13 @@ export function renderApp(root: HTMLElement): void {
     event.preventDefault();
     const identity = encoder.encode(signerId.value);
     const message = encoder.encode(signatureMessage.value);
-    const trace = signSm2(ANNEX_PRIVATE_KEY, message, { identity });
+    let trace: Sm2SignTrace;
+    try {
+      trace = signSm2(ANNEX_PRIVATE_KEY, message, { identity });
+    } catch {
+      retireSignature('Signing could not finish. No new signature was issued. Try signing again.');
+      return;
+    }
     const identityTrace = createIdentityDigestTrace(trace.publicKey, identity);
     activeSignature = { trace, identity, idText: signerId.value, messageText: signatureMessage.value };
 
