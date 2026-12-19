@@ -326,3 +326,35 @@ test('an interrupted ordinary signing attempt clears the old verdict and allows 
   await expect(verdict).toHaveAttribute('data-state', 'pass');
   await expect(page.locator('#signature-retired')).toBeHidden();
 });
+
+test('an interrupted ordinary encryption attempt clears the old verdict and allows retry', async ({ page }) => {
+  await unlockCiphertext(page);
+  const encrypt = page.getByRole('button', { name: 'Encrypt once' });
+  const output = page.locator('#order-output');
+  const verdict = page.locator('#order-verdict');
+  const notice = page.locator('#encryption-retired');
+  await encrypt.press('Enter');
+  await expect(verdict).toHaveAttribute('data-state', 'pass');
+  await page.evaluate(() => {
+    const original = crypto.getRandomValues;
+    crypto.getRandomValues = function () {
+      crypto.getRandomValues = original;
+      throw new Error('Simulated local randomness failure');
+    };
+  });
+
+  await encrypt.press('Enter');
+  await expect(output).toBeHidden();
+  await expect(notice).toHaveText('Encryption could not finish. No new ciphertext was issued. Try encrypting again.');
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveAttribute('role', 'status');
+  await expect(encrypt).toBeFocused();
+  const audit = await new AxeBuilder({ page }).include('#encryption-retired')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+
+  await encrypt.press('Enter');
+  await expect(output).toBeVisible();
+  await expect(verdict).toHaveAttribute('data-state', 'pass');
+  await expect(notice).toBeHidden();
+});

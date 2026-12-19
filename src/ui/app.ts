@@ -504,14 +504,18 @@ export function renderApp(root: HTMLElement): void {
     failureLog.textContent = `Last failure for this ciphertext — ${mismatch ? `wire ${wire} vs decoder ${expected}` : result.code}: ${result.reason}`;
   }
 
+  function retireEncryption(message: string): void {
+    activeEncryption = undefined;
+    orderOutput.hidden = true;
+    encryptionRetired.hidden = false;
+    encryptionRetired.textContent = message;
+  }
+
   encryptionMessage.addEventListener('input', () => {
     if (!activeEncryption || encryptionMessage.value === activeEncryption.plaintextText) {
       return;
     }
-    activeEncryption = undefined;
-    orderOutput.hidden = true;
-    encryptionRetired.hidden = false;
-    encryptionRetired.textContent = 'Previous ciphertext retired because the plaintext changed. Encrypt again before decoding.';
+    retireEncryption('Previous ciphertext retired because the plaintext changed. Encrypt again before decoding.');
   });
   required<HTMLButtonElement>(root, '#run-decoder').addEventListener('click', runDecoder);
   wireOrder.addEventListener('change', runDecoder);
@@ -519,7 +523,13 @@ export function renderApp(root: HTMLElement): void {
 
   encryptOnce.addEventListener('click', () => {
     const plaintext = encoder.encode(encryptionMessage.value);
-    const result = encryptSm2(ANNEX_PUBLIC_KEY, plaintext);
+    let result: Sm2EncryptionResult;
+    try {
+      result = encryptSm2(ANNEX_PUBLIC_KEY, plaintext);
+    } catch {
+      retireEncryption('Encryption could not finish. No new ciphertext was issued. Try encrypting again.');
+      return;
+    }
     activeEncryption = { result, plaintextText: encryptionMessage.value };
     failureLog.hidden = true;
     failureLog.textContent = '';
