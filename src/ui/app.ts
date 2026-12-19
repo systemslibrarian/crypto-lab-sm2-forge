@@ -353,32 +353,54 @@ export function renderApp(root: HTMLElement): void {
   const encryptionKat = required<HTMLElement>(root, '#encryption-kat');
   const continueSignature = required<HTMLButtonElement>(root, '#continue-signature');
 
+  function lockAfterReferenceFailure(): void {
+    unlockedPane = 1;
+    for (const button of paneButtons.slice(1)) {
+      button.disabled = true;
+    }
+    continueSignature.disabled = true;
+    continueCiphertext.disabled = true;
+    if (activeSignature) retireSignature('Run the reference checks again before signing.');
+    if (activeEncryption) retireEncryption('Run the reference checks again before encrypting.');
+  }
+
   runKats.addEventListener('click', () => {
-    const nonce = bytesToBigInt(ANNEX_NONCE);
-    const signatureTrace = signSm2(ANNEX_PRIVATE_KEY, ANNEX_MESSAGE, { nonceSource: () => nonce });
-    const signatureMatches =
-      signatureTrace.signature.r === ANNEX_SIGNATURE.r &&
-      signatureTrace.signature.s === ANNEX_SIGNATURE.s &&
-      verifySm2(ANNEX_PUBLIC_KEY, ANNEX_MESSAGE, signatureTrace.signature).accepted;
+    let signatureMatches: boolean;
+    let encryptionMatches: boolean;
+    try {
+      const nonce = bytesToBigInt(ANNEX_NONCE);
+      const signatureTrace = signSm2(ANNEX_PRIVATE_KEY, ANNEX_MESSAGE, { nonceSource: () => nonce });
+      signatureMatches =
+        signatureTrace.signature.r === ANNEX_SIGNATURE.r &&
+        signatureTrace.signature.s === ANNEX_SIGNATURE.s &&
+        verifySm2(ANNEX_PUBLIC_KEY, ANNEX_MESSAGE, signatureTrace.signature).accepted;
 
-    const encrypted = encryptSm2(ANNEX_PUBLIC_KEY, ANNEX_ENCRYPTION_MESSAGE, {
-      order: 'C1C3C2',
-      nonceSource: () => nonce,
-    });
-    const decrypted = decryptSm2(ANNEX_PRIVATE_KEY, encrypted.ciphertext, 'C1C3C2');
-    const encryptionMatches =
-      equalBytes(encrypted.c1, ANNEX_CIPHERTEXT.c1) &&
-      equalBytes(encrypted.c2, ANNEX_CIPHERTEXT.c2) &&
-      equalBytes(encrypted.c3, ANNEX_CIPHERTEXT.c3) &&
-      decrypted.ok &&
-      equalBytes(decrypted.plaintext, ANNEX_ENCRYPTION_MESSAGE);
+      const encrypted = encryptSm2(ANNEX_PUBLIC_KEY, ANNEX_ENCRYPTION_MESSAGE, {
+        order: 'C1C3C2',
+        nonceSource: () => nonce,
+      });
+      const decrypted = decryptSm2(ANNEX_PRIVATE_KEY, encrypted.ciphertext, 'C1C3C2');
+      encryptionMatches =
+        equalBytes(encrypted.c1, ANNEX_CIPHERTEXT.c1) &&
+        equalBytes(encrypted.c2, ANNEX_CIPHERTEXT.c2) &&
+        equalBytes(encrypted.c3, ANNEX_CIPHERTEXT.c3) &&
+        decrypted.ok &&
+        equalBytes(decrypted.plaintext, ANNEX_ENCRYPTION_MESSAGE);
+    } catch {
+      lockAfterReferenceFailure();
+      setVerdict(signatureKat, 'idle', 'The reference run could not finish. Run the published vectors again.');
+      setVerdict(encryptionKat, 'idle', 'The reference run could not finish. Later exhibits are locked.');
+      return;
+    }
 
-    setVerdict(signatureKat, signatureMatches ? 'pass' : 'fail', signatureMatches ? 'Annex A r and s match byte-for-byte; the real verifier accepts.' : 'Annex A signature bytes differ. The next pane remains locked.');
-    setVerdict(encryptionKat, encryptionMatches ? 'pass' : 'fail', encryptionMatches ? 'Annex C C1, C2, and C3 match byte-for-byte; decrypt returns the message.' : 'Annex C ciphertext differs. The next pane remains locked.');
+    setVerdict(signatureKat, signatureMatches ? 'pass' : 'fail', signatureMatches ? 'Annex A r and s match byte-for-byte; the real verifier accepts.' : 'Annex A did not match the reference signature and verification result. Later exhibits are locked.');
+    setVerdict(encryptionKat, encryptionMatches ? 'pass' : 'fail', encryptionMatches ? 'Annex C C1, C2, and C3 match byte-for-byte; decrypt returns the message.' : 'Annex C did not match the reference ciphertext and plaintext. Later exhibits are locked.');
 
     if (signatureMatches && encryptionMatches) {
       unlockPane(2);
       continueSignature.disabled = false;
+    } else {
+      lockAfterReferenceFailure();
     }
   });
   continueSignature.addEventListener('click', () => showPane(2));

@@ -297,6 +297,50 @@ test('the opening reference check scopes what the two displayed results establis
   expect(scan.violations).toEqual([]);
 });
 
+test('an interrupted reference rerun retires both passes and locks later panes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const vectors = page.getByRole('button', { name: 'Run published vectors' });
+  const next = page.getByRole('button', { name: 'Continue to the identity digest' });
+  const signature = page.locator('#signature-kat');
+  const encryption = page.locator('#encryption-kat');
+  const thirdPane = page.getByRole('button', { name: /Ciphertext \+ Break/ });
+  await vectors.press('Enter');
+  await expect(signature).toHaveAttribute('data-state', 'pass');
+  await expect(encryption).toHaveAttribute('data-state', 'pass');
+  await next.press('Enter');
+  await page.getByRole('button', { name: 'Build Z_A and sign' }).press('Enter');
+  await expect(thirdPane).toBeEnabled();
+  await page.getByRole('button', { name: /The Curve/ }).press('Enter');
+
+  await vectors.evaluate(button => {
+    button.addEventListener('click', () => {
+      const original = Uint8Array.prototype.set;
+      Uint8Array.prototype.set = () => {
+        Uint8Array.prototype.set = original;
+        throw new Error('Classroom reference computation interrupted');
+      };
+    }, { capture: true, once: true });
+  });
+  await vectors.press('Enter');
+  for (const result of [signature, encryption]) {
+    await expect(result).toHaveAttribute('data-state', 'idle');
+    await expect(result).toContainText('could not finish');
+  }
+  await expect(next).toBeDisabled();
+  await expect(thirdPane).toBeDisabled();
+  await expect(vectors).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#pane-curve')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await vectors.press('Enter');
+  await expect(next).toBeEnabled();
+  await expect(thirdPane).toBeDisabled();
+  await next.press('Enter');
+  await expect(page.locator('#signature-output')).toBeHidden();
+});
+
 test('an interrupted ordinary signing attempt clears the old verdict and allows retry', async ({ page }) => {
   await unlockSignature(page);
   const sign = page.getByRole('button', { name: 'Build Z_A and sign' });
