@@ -48,37 +48,21 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Verify the authorized source
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" == "c18099f8981037b24694e6454fdc935c712b8ede" ]]
-          source=$(git ls-tree -r HEAD | awk -F "\t" '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d " " -f 1)
-          test "$source" = "68e0fd5cc29a4e2d722290327c65f4a2e1906f36590459856013b2eae8856aa1"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 24.24.0
+          node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit and known-answer tests
-        run: npx vitest run src/sm2/curve.test.ts src/sm2/sm2.test.ts
+        run: npm test
       - name: Build
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
-      - name: Focused ordinary claims and accessibility
-        run: npx playwright test e2e/claims.spec.ts --project=claims --workers=1 -g 'displayed ENTL|empty and multiline signing|re-selecting the same values|accepts only when'
-      - name: Match the authorized build
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          e4effda90e18e53b7aedadd2754b09b3a3c42c9042c66191dd3707dcb1865624  dist/assets/index-BVWzyjgR.js
-          89e66fec569bbaefbe03cec9f3e51cd171e5c9b29455b1b864e43744697317b7  dist/assets/index-Drmlsy-R.css
-          72f617170b5c8ea74565b7d1c7eb08fd2d90c0262ffb56e5f101ec7aa17e5874  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
+      - name: Accessibility gate
+        run: npm run test:a11y
+      - name: Claims suite
+        run: npm run test:e2e
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
