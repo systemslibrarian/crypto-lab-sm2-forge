@@ -194,7 +194,7 @@ const APP_MARKUP = `
           <div class="mechanism-header"><span>SM3 input</span><strong>ENTL || ID || a || b || Gx || Gy || xA || yA</strong></div>
           <ol class="identity-flow" id="identity-flow" role="list" aria-label="Z A digest input parts"></ol>
           <div class="digest-line">
-            <span>SM3</span><span aria-hidden="true">→</span><code id="za-digest"></code>
+            <span>Signer Z_A digest</span><span aria-hidden="true">→</span><code id="za-digest"></code>
           </div>
           <div class="message-hash-flow" role="group" aria-label="Z A digest concatenated with the message and hashed to e">
             <span class="hash-token">Z_A</span><span aria-hidden="true">||</span><code id="message-bytes"></code><span class="hash-arrow">SM3 → e</span><code id="message-digest"></code>
@@ -209,6 +209,9 @@ const APP_MARKUP = `
             <label><input type="radio" name="verifier-id" value="same" checked /> Use the signer's current ID</label>
             <label><input type="radio" name="verifier-id" value="default" /> Use the certificate-verification ID <code>1234567812345678</code></label>
           </fieldset>
+          <div class="digest-line">
+            <span>Verifier Z_A digest</span><span aria-hidden="true">→</span><code id="verifier-za-digest"></code>
+          </div>
           <p class="note">RFC 8998 §3.2.1 specifies <code>1234567812345678</code> only when a client or server verifies the peer&rsquo;s SM2 certificate in the Certificate message. Every other use in a TLS 1.3 key exchange MUST use <code>TLSv1.3+GM+Cipher+Suite</code>, so this value is the certificate exception rather than a general default. In practice the identifier in a certificate signature depends on the issuing CA, which may choose another value, so an implementation has to confirm it.</p>
           <div class="verdict verdict-idle sticky-verdict" id="identity-verdict" data-state="idle" role="status" aria-live="polite"><span class="verdict-icon" aria-hidden="true">○</span><span><strong>WAIT — </strong>Select a verifier identity.</span></div>
           <div class="sticky-failure" id="identity-failure-log" role="log" aria-live="polite" hidden></div>
@@ -428,10 +431,20 @@ export function renderApp(root: HTMLElement): void {
       verifierIdentity,
     );
     const identityLabel = mode === 'same' ? 'the signer ID' : 'the certificate-verification ID';
-    setVerdict(identityVerdict, result.accepted ? 'pass' : 'fail', result.accepted ? `Verifier accepts with ${identityLabel}; Z_A matches.` : `Verifier rejects with ${identityLabel}; it rebuilt a different Z_A.`);
+    const verifierDigest = result.identityDigest;
+    required<HTMLElement>(root, '#verifier-za-digest').textContent =
+      verifierDigest ? bytesToHex(verifierDigest) : 'Unavailable';
+    let comparison = 'The verifier stopped before computing Z_A.';
+    if (verifierDigest) {
+      comparison = equalBytes(activeSignature.trace.identityDigest, verifierDigest)
+        ? 'The two Z_A digests match.'
+        : 'The verifier rebuilt a different Z_A.';
+    }
+    const verdict = `Verifier ${result.accepted ? 'accepts' : 'rejects'} with ${identityLabel}. ${comparison}`;
+    setVerdict(identityVerdict, result.accepted ? 'pass' : 'fail', verdict);
     if (!result.accepted) {
       identityFailureLog.hidden = false;
-      identityFailureLog.textContent = `Last observed failure — verifier used ${identityLabel} and rebuilt a different Z_A.`;
+      identityFailureLog.textContent = `Last observed failure — ${verdict}`;
     }
   }
 

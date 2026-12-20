@@ -38,31 +38,51 @@ test('the displayed ENTL equals the displayed UTF-8 identity bit length', async 
 });
 
 test('one signature accepts only when the verifier rebuilds the same Z_A', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await unlockSignature(page);
   await page.getByLabel('Signer identity').fill('non-default@example.cn');
   await page.getByRole('button', { name: 'Build Z_A and sign' }).click();
   const signerDigest = await page.locator('#za-digest').innerText();
+  const verifierDigest = page.locator('#verifier-za-digest');
   const teachingScope = page.locator('#signature-key-scope');
   await expect(teachingScope).toContainText('published Annex A test key', { timeout: 3000 });
   await expect(teachingScope).toContainText('A separate trust check must link the verification key to the person or organization.');
 
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
+  await expect(verifierDigest).toHaveText(signerDigest);
   await page.getByLabel(/certificate-verification ID/).check();
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'fail');
   await expect(page.locator('#identity-verdict')).toContainText('different Z_A');
   await expect(page.locator('#identity-failure-log')).toContainText('different Z_A');
+  const fields = await page.locator('#identity-flow .flow-value').allTextContents();
+  const alternateId = Buffer.from('1234567812345678', 'utf8');
+  const alternateLength = Buffer.alloc(2);
+  alternateLength.writeUInt16BE(alternateId.length * 8);
+  const alternateDigest = createHash('sm3')
+    .update(alternateLength)
+    .update(alternateId)
+    .update(Buffer.from(fields.slice(2).join(''), 'hex'))
+    .digest('hex');
+  await expect(verifierDigest).toHaveText(alternateDigest);
+  expect(alternateDigest).not.toBe(signerDigest);
+  const audit = await new AxeBuilder({ page }).include('#signature-output')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
 
   await page.getByLabel(/Use the signer's current ID/).check();
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
+  await expect(verifierDigest).toHaveText(signerDigest);
   await expect(page.locator('#identity-failure-log')).toBeVisible();
   await page.getByLabel(/certificate-verification ID/).check();
 
   await page.getByLabel('Signer identity').fill('1234567812345678');
   await expect(page.locator('#signature-output')).toBeHidden();
+  await expect(verifierDigest).toBeHidden();
   await expect(page.locator('#signature-retired')).toContainText('retired');
   await page.getByRole('button', { name: 'Build Z_A and sign' }).click();
   const defaultDigest = await page.locator('#za-digest').innerText();
   expect(defaultDigest).not.toBe(signerDigest);
+  await expect(verifierDigest).toHaveText(defaultDigest);
   await expect(page.locator('#identity-verdict')).toHaveAttribute('data-state', 'pass');
 });
 

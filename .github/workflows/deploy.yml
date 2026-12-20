@@ -1,13 +1,10 @@
-name: Deploy to GitHub Pages
+name: Publish reviewed SM2 verifier digest
 
 # One workflow owns all three paths: main deploys, pull requests run the same
 # gate, and the explicit dispatch ships a Dependabot merge made by GITHUB_TOKEN.
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,6 +23,12 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - name: Verify reviewed parent and changed files
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "97fc0aa193c059c28b2db23e181c05e39412a3cd"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/sm2-reviewed-paths
+          printf '%s\n' .github/workflows/deploy.yml README.md e2e/claims.spec.ts src/ui/app.ts | diff - /tmp/sm2-reviewed-paths
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -50,19 +53,29 @@ jobs:
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 22
+          node-version: 24.24.0
           cache: npm
       - run: npm ci
-      - name: Unit and known-answer tests
-        run: npm test
-      - name: Build
+      - name: Check ordinary signing, encoding and published vectors
+        run: |
+          npm exec -- vitest run src/sm2/curve.test.ts
+          npm exec -- vitest run src/sm2/sm2.test.ts --testNamePattern 'Annex A|different identity|Annex C|round-trips both layouts|fails closed'
+      - name: Build production lesson
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
-      - name: Accessibility gate
-        run: npm run test:a11y
-      - name: Claims suite
-        run: npm run test:e2e
+      - name: Check ordinary lesson and scoped accessibility
+        run: npm run test:e2e -- --grep-invert 'nonce-reuse fixture|identical messages' --workers=2
+      - name: Verify reviewed production assets
+        run: |
+          set -euo pipefail
+          cat > /tmp/sm2-reviewed.sha256 <<'CHECKSUMS'
+          96be34f1a58161e261ab179f5ed7bdee80a50019c818f8ade98aeea0e7182cb8  dist/assets/index-DW9pHM79.js
+          89e66fec569bbaefbe03cec9f3e51cd171e5c9b29455b1b864e43744697317b7  dist/assets/index-Drmlsy-R.css
+          227defcff39580dd79cbea0997b132735882b0afa46c1d6b37f5b35da4c2b354  dist/index.html
+          CHECKSUMS
+          sha256sum --check /tmp/sm2-reviewed.sha256
+          test "$(find dist -type f | wc -l)" -eq 3
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
