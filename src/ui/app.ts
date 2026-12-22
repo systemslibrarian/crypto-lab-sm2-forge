@@ -271,6 +271,11 @@ const APP_MARKUP = `
             <div class="control"><label for="decoder-order">Decoder expects</label><select id="decoder-order"><option value="C1C3C2">C1C3C2 · GB/T 32918.4</option><option value="C1C2C3">C1C2C3 · earlier draft</option></select></div>
             <button type="button" class="button button-secondary" id="run-decoder">Feed bytes to decoder</button>
           </div>
+          <details class="equation-details" id="decoder-wire-evidence">
+            <summary>Inspect the bytes fed to the decoder</summary>
+            <p>This is the local classroom byte sequence, in hex.</p>
+            <div class="component-inspector"><div><span id="decoder-wire-count"></span><code id="decoder-wire-hex"></code></div></div>
+          </details>
           <div class="verdict verdict-idle sticky-verdict" id="order-verdict" data-state="idle" role="status" aria-live="polite"><span class="verdict-icon" aria-hidden="true">○</span><span><strong>WAIT — </strong>Select a wire and decoder order.</span></div>
           <div class="sticky-failure" id="order-failure-log" role="log" aria-live="polite" hidden></div>
           <p class="negative-claim" id="order-negative-claim">Each layout carries the same three components. When C2 is empty, swapping C2 and C3 leaves the bytes unchanged. A decoder rejecting the wrong order is an interoperability failure, not a weakness in the SM2 curve or encryption equations.</p>
@@ -525,6 +530,8 @@ export function renderApp(root: HTMLElement): void {
     const wire = selectedOrder(wireOrder);
     const expected = selectedOrder(decoderOrder);
     const transmitted = serializeCiphertext(activeEncryption.result, wire);
+    required<HTMLElement>(root, '#decoder-wire-count').textContent = `${wire} · ${transmitted.length} bytes`;
+    setHex(root, '#decoder-wire-hex', transmitted);
     const result = decryptSm2(ANNEX_PRIVATE_KEY, transmitted, expected);
 
     if (result.ok) {
