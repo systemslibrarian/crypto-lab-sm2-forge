@@ -47,7 +47,7 @@ body {
   line-height: 1.55;
 }
 
-#app a {
+#app a:where(:not(#challenge *)) {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -59,12 +59,12 @@ body {
   padding-bottom: 3rem;
 }
 
-#app :is(button, input, textarea, select, summary, [tabindex]):focus-visible {
+#app :is(button, input, textarea, select, summary, [tabindex]):where(:not(#challenge *)):focus-visible {
   outline: 3px solid var(--accent-text);
   outline-offset: 3px;
 }
 
-#app code {
+#app code:where(:not(#challenge *)) {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
@@ -477,7 +477,7 @@ body {
   font-size: 0.76rem;
 }
 
-#app :is(input[type="text"], textarea, select) {
+#app :is(input[type="text"], textarea, select):where(:not(#challenge *)) {
   width: 100%;
   min-height: 44px;
   box-sizing: border-box;
@@ -489,11 +489,11 @@ body {
   font: inherit;
 }
 
-#app textarea {
+#app textarea:where(:not(#challenge *)) {
   resize: vertical;
 }
 
-#app select {
+#app select:where(:not(#challenge *)) {
   appearance: none;
   padding-right: 2.3rem;
   background-image: linear-gradient(45deg, transparent 50%, var(--accent-text) 50%), linear-gradient(135deg, var(--accent-text) 50%, transparent 50%);
@@ -991,6 +991,51 @@ body {
   #message-digest {
     grid-column: 3;
   }
+}
+/* ---------- Student Challenge (the shared panel brings its own stylesheet) ----------
+   The panel stands inside #app, so the #app rules above skip everything in #challenge. */
+.challenge-callout {
+  margin: 0 0 1rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+.challenge-callout a { font-weight: 700; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. The control
+     border is --control-border lifted toward --text, so that every control edge clears 3:1 on
+     the raised boxes and on the green share box as well as on the panel. */
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-text);
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface-raised);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-raised);
+  --student-surface-3: var(--surface-alt);
+  --student-border: var(--border);
+  --student-border-strong: color-mix(in srgb, var(--control-border) 80%, var(--text));
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--surface-alt);
+  --student-ok: var(--ok);
+  --student-ok-bg: color-mix(in oklab, var(--ok) 12%, var(--surface));
+  --student-ok-ink: var(--text);
+  --student-warning: var(--alarm-text);
+  --student-warning-bg: color-mix(in oklab, var(--alarm) 13%, var(--surface));
+  --student-alarm: var(--bad);
+  --student-alarm-bg: color-mix(in oklab, var(--bad) 12%, var(--surface));
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --student-display: Georgia, "Times New Roman", serif;
+  /* The same box as the lab's other cards, and the space of a new exhibit above it. */
+  margin-top: 2rem;
+  padding: clamp(1rem, 2.4vw, 1.4rem);
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 #further-reading, #further-reading * { box-sizing: border-box; }
 #further-reading {

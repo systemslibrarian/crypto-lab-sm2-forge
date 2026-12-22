@@ -125,6 +125,8 @@ const APP_MARKUP = `
     </aside>
   </div>
 
+  <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+
   <nav class="pane-nav" aria-label="SM2 Forge exhibits">
     <ol role="list">
       <li><button type="button" class="pane-tab is-active" data-pane-button="1" aria-current="step"><span>01</span> The Curve</button></li>
@@ -302,6 +304,8 @@ const APP_MARKUP = `
       </div>
     </section>
   </main>
+
+  <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 
   <div class="related-links">Related: <a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/">ECDSA Forge</a> · <a href="https://systemslibrarian.github.io/crypto-lab-schnorr-forge/">Schnorr Forge</a> · <a href="https://systemslibrarian.github.io/crypto-lab-tls-handshake/">TLS Handshake</a></div>
   <footer class="scripture-footer"><p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p></footer>

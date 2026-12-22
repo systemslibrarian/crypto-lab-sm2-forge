@@ -1,0 +1,304 @@
+{
+  "recordedAt": "2026-12-22T01:32:27.293Z",
+  "testFile": "src/challenge/sm2-recovery.test.ts",
+  "sourceSha256": "38cc9230eab48c277417a354f7563c521832099b854581fab60743fd27a6768a",
+  "baselineArtifactSha256": "cefa3b1c353cd25e414f1cbfe70c88bf2e096c33a671e41886d6f5057a507802",
+  "restoredArtifactSha256": "cefa3b1c353cd25e414f1cbfe70c88bf2e096c33a671e41886d6f5057a507802",
+  "mutations": [
+    {
+      "name": "every number counts as a private key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "3a82ca910a8347c1878a1e7654ec48e8e046467dc8752fa568844468958e964b",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "n − 1 and above count as a private key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "e68dd76051f12eb854fd29506a4408aaf5beeea741393089b7fd9b52798393ea",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "n − 1 alone counts as a private key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "7a53d9adcdb01d3e4a5c3008b82c72f89db7f0c751b880ca60a1779f383bb1d0",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "zero counts as a private key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "72c2609c498569de9037790e05eeedf11f938e291d8d4370277aade6393895df",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "the range is dropped from the win",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "16b201fe2b1f3807bdde97f14b6f3faa8257caec32ccfb2f1c388948fb5c528e",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "the match is dropped from the win",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "27d2c215769d515ccea466a13b50925a27a007a5c0da329d3790520cd88d8d79",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "only the x coordinate is compared, so n − d wins too",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "9b32f1c60aa249d7083f17b4ea43eb4c5214de28ce51e5b705ea18e39bb36a1f",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "the answer is not reduced mod n before the match",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "3277541463bdca57c365657763d72d5c5e1c26606bf6f84b245124bdf0203b7e",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "zero is multiplied by G",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "ea24bba3836f3628169b3a46f408d787aa645f1151e46078b029a9a79d217c6e",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "the answer is read with the least significant byte first",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "97b8fdb72420c2393e50db78f9b1431ef46fee910c4f47cf145e2f286df1669f",
+      "failedTest": "needs a private key in range and a match with the public key, each on its own"
+    },
+    {
+      "name": "every out-of-range number is called zero",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "3c7e57c00393794337f46318458bf582b7a5c1360e5fc3f72f2e73b8b58dc398",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "n − 1 is told to reduce mod n",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "331a0c663d9112ad538895b250b98b11b9d3af978e3dc275143207c128559161",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "every number above n − 1 is called −1 mod n",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "8008d4f5b354960124fd09a7ebc0bb6304d17b994ae355620462b626d556519b",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a win is reported with another title",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "61a4f2596ff194a904d9cc966d61bff4e0382baab2181a0d068580c6072fcf65",
+      "failedTest": "is won by the reuse formula in fresh games, and never with one signature or against fresh nonces"
+    },
+    {
+      "name": "n − d is not recognised",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "b1565584ed48fa45429e058e309436581bf0f01129003547374b40327ffbbb1b",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "every wrong key is called n − d",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "92349808d0a3455b58b2cadb957d5c78c6a1673688eb46eebfed82c02291604d",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the text for a range error is shown for a wrong key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "26a5f4b9096526ee8f9e1ee636750cd70c5d2ca70442e115cbde98f17f385149",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the hint ignores whether the nonce repeats",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "2a0c94b6ba2626e59f3dc1e89ebdc7c655f0544bf6e72eacf975791dbda138ce",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the nonces are never compared",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "6b1096392d8664a52c3ac3a98fe544f72decf4e3ac8694beda8c0c0df01dbf0b",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "every game has the same key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "ee5515858163b3dc687a338750eef4c5721d85c65ba7dbbd81ec82dcc9001cb6",
+      "failedTest": "draws a new key and new nonces for every game, and only the broken signer repeats a nonce"
+    },
+    {
+      "name": "every game has the same nonce",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "a3a1b0f05a10265ff2df9c3b7d7bd2834bba1c33aa6b8a90e3aeeacfcdf5f8fa",
+      "failedTest": "draws a new key and new nonces for every game, and only the broken signer repeats a nonce"
+    },
+    {
+      "name": "the random numbers are always 1",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "9b696eaedc156203ceeef4d2a2be147068690e8db103622c186d9f05f5f86874",
+      "failedTest": "draws a new key and new nonces for every game, and only the broken signer repeats a nonce"
+    },
+    {
+      "name": "the broken signer stops reusing its nonce",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "69d381df589918574c9afe4198868403134d800f9ad4ab66832cac2d3f255a8e",
+      "failedTest": "is won by the reuse formula in fresh games, and never with one signature or against fresh nonces"
+    },
+    {
+      "name": "the normal signer reuses one nonce too",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "f1895fb7ea3b1caca56ec4fd35672e6d9b48da79f7dc09a7208c7eba050082e4",
+      "failedTest": "is won by the reuse formula in fresh games, and never with one signature or against fresh nonces"
+    },
+    {
+      "name": "both signatures are for the first message",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "8251cd09bc65127e66719e7bfe47674c14f8d2bdf041f126817c734ef0f667ba",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "both messages are the same",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "21bced790b0735c9598965f8a1cffc40106af11a3c866355d27f3f45ef9fc2ea",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "both exercises play against the broken signer",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "cde423e83e2f598ed5790ff9735c2d8e9e14920adc969a8e52b8a4e8d3f00547",
+      "failedTest": "is won by the reuse formula in fresh games, and never with one signature or against fresh nonces"
+    },
+    {
+      "name": "info() also hands out the private key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "2b03ad49e6c1dc25cc423d49dac47988c25c48326395a6419c608526fe414855",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "info() hands out the nonce as the first message",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "b343873eefae8d1cc7b96c4031882577060da264d9bf5fc5db260dd5c86024a5",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "info() hands out only the x coordinate of the public key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "282b52a75dbb0c2141a6bbd3f297f8ce4552fea6dce51a5c45a86a94596486d5",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "info() gives the wrong first signature",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "9bba2adab8a89c0083e9adb827b0dd9bfb10365e9413caedf7e619abb1c88867",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "info() gives the wrong second message",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "0034206ff37890b69a1419419e578d2873cf96111b952942a385de03a1cd4e3d",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "info() gives the wrong second signature",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "4ed766033f79716b234ee217b8da3b27020c686ea45a6f91b6bd27a7cb901b7c",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "more free calls than the page says",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "86018a464db84170985959324f226aef1eedb90b2a31e8c795b5d7a5314123c9",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "the call limit is not enforced",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "5581f93d35562098cfed964150a4b4a2b972c657be4dadbb67caec8835507c1b",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "7888c041d73b60d0f9d7c1ba5864cbd7388cc381a0c6eb6d2a8d0d08ac13db18",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "info() accepts any list",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "6bde9313d603c45eff240a3fff255d0fa5df0cc94e2d42707359b0b95116a8ce",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "the key size is not 32 bytes",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "b187305cb0352b5edb383f3af1d636ef3b9f7a4bbbf8f1bf5d307b7a2409f223",
+      "failedTest": "pins the free info calls, the key size, the two messages and what info() discloses"
+    },
+    {
+      "name": "a short answer is accepted",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "14e893d533f0bf5b8abb1550def519685f668b0a2ad4d576be16d50186d5526f",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "a long answer is accepted",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "3da6725c4c5803020f9856f7af434215cd07b7f1d0770f646bb2555c2ccf65ad",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "a number is quietly turned into bytes",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "425a6b4ee7238a0903164dd6dbdf8e5bdf1dbc5af59b37fb2d3498352e24a5f8",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "hexadecimal text is quietly turned into bytes",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "cda1857df6e4c51c8af5f913e37cd77dae7268241eb132913db6245be58a1e8e",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "any other value is quietly judged as zero",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "7b58b3ea6b27db904bf3f229c11932492ec5e0cf40f746914a6f769eaebc6910",
+      "failedTest": "stops the game on a wrong return type, an argument to info() or too many calls"
+    },
+    {
+      "name": "the record names the answer as the signer’s key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "ae3ef14bca6fe6c869d3aa6104e77e9cae81ccbf5a0613620bf3344505587961",
+      "failedTest": "records the answer, both conditions and the signer’s key after the game"
+    },
+    {
+      "name": "the record always calls the answer a private key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "c7d973782ae430a8c89ea143912e819f5f68aab4b179ddf9c575fa8efa04a9e9",
+      "failedTest": "records the answer, both conditions and the signer’s key after the game"
+    },
+    {
+      "name": "the record always says the answer matches",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "e63b5ba6f7be0470b9800b7f162306a72648db72295d7b49fdb94a5dbaa1c320",
+      "failedTest": "records the answer, both conditions and the signer’s key after the game"
+    },
+    {
+      "name": "the record shows the signer’s key as the returned key",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "d86e5d9746bd0ccab00a632eab70cb712e4a7e9ccb7cf92fc6a0d372e9104bff",
+      "failedTest": "records the answer, both conditions and the signer’s key after the game"
+    },
+    {
+      "name": "the record names the wrong exercise",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "e8bf4c8e085f6ba6d552cebff400f3739be9c8e878ed3b28cb7c16ad6879e72b",
+      "failedTest": "records the answer, both conditions and the signer’s key after the game"
+    },
+    {
+      "name": "the record always says the nonce repeats",
+      "file": "src/challenge/sm2-recovery.ts",
+      "artifactSha256": "5f3a437e6cfd6f6dd2abd49385d16068cc3bede3fd30723641807f68330bbe0e",
+      "failedTest": "records the answer, both conditions and the signer’s key after the game"
+    }
+  ],
+  "allKilled": true
+}

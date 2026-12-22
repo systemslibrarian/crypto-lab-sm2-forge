@@ -10,6 +10,8 @@ A browser-only lab for SM2 signatures and public-key encryption. It builds the r
 
 SM2 is a family of elliptic-curve algorithms standardized in China. This lab hand-rolls the inspectable signing, verification, encryption, decryption, Z_A digest, and nonce-recovery equations over the fixed curveSM2 parameters using `@noble/curves`; SM3 comes from `@li0ard/sm3`.
 
+In the **Challenge**, students write the nonce-reuse recovery themselves in Python and measure how often it works: first against a deliberately broken signer that uses one nonce for two messages, then against the lab's normal signer, where the same program fails.
+
 The signature's distinguishing step is:
 
 ```text
@@ -26,6 +28,7 @@ The opening known-answer checks establish agreement with two published examples.
 1. **The Curve** — Load RFC 8998's curveSM2 parameters and reproduce the GM/T 0003.5 / GB/T 32918.5-2017 Annex A signature and Annex C encryption fixtures before later panes unlock. The comparison is component-wise in this lab's teaching layout — the signature's `r` and `s`, and the ciphertext's `C1`, `C2` and `C3` — plus the verification results. The OpenSSL reference stores Annex C inside a DER wrapper, which this lab does not parse, so this is not a DER envelope interoperability claim.
 2. **The Signature** — Edit the signer ID, watch ENTL and all eight Z_A inputs assemble, sign a message, then verify with either the same ID or the certificate-verification ID `1234567812345678`. Compare the signer’s and verifier’s Z_A bytes separately from signature acceptance. This workbench uses the published Annex A test key. The verdict checks the signature with that key and the selected ID. Establishing who owns a verification key requires separate evidence.
 3. **The Ciphertext + The Break** — Regroup one ciphertext as standard `C1C3C2` or earlier-draft `C1C2C3`, execute matching and mismatched decoders, then enter the isolated broken path where two valid signatures reuse one nonce and reveal the private key.
+4. **Challenge** — Below the three panes. Students derive the recovery formula from the signing equation, write it in Python, run it in the page against fresh games, and then run the same program against fresh nonces. See [Challenge: Recover the Key in Python](#challenge-recover-the-key-in-python).
 
 ## When to Use It
 
@@ -41,6 +44,53 @@ The opening known-answer checks establish agreement with two published examples.
 Run the published vectors, change the signing identity, cross the two ciphertext layouts, and recover the demonstration key entirely in the browser.
 
 The encryption field accepts multiline plaintext. It encodes the browser text as UTF-8, with each line break represented as one LF byte. C2 has one encrypted byte per plaintext byte.
+
+## Challenge: Recover the Key in Python
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-sm2-forge/#challenge) lets
+students write and run Python in the page. It is at intermediate level and has two exercises.
+
+| Exercise | Who signs the two messages | What the program must return |
+| --- | --- | --- |
+| Reused nonce | a deliberately broken signer that uses one nonce for both messages | the private key `d` as exactly 32 bytes, most significant byte first |
+| Fresh nonces | the lab's normal signer, which draws a new random nonce for every signature | the same; the program from the first exercise should fail here |
+
+Every game makes a new private key and new nonces and signs the messages "Approve invoice 1042"
+and "Approve invoice 9001" with the default ID. The program calls `oracle.info()`, which is free and
+allowed up to 8 times per game, and receives the 65-byte public key, both messages and both 64-byte
+signatures (`r`, then `s`). The starter states the signing equation `s = (1 + d)⁻¹(k − r·d) mod n`
+([draft-shen-sm2-ecdsa-02, section 5.2.1](https://datatracker.ietf.org/doc/html/draft-shen-sm2-ecdsa-02#section-5.2.1),
+step A6). Finding the recovery formula from it is the exercise.
+
+A game is won only when both of these are true:
+
+1. The 32 bytes are a number `d` from 1 to n − 2, the lab's own rule for an SM2 private key.
+2. `d·G` is the public key of the game, computed with the lab's own point arithmetic. An SM2 public
+   key has both coordinates, so exactly one number in the range matches.
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval.
+Predicted from the algebra, not from running the code:
+
+| Program | Reused nonce | Fresh nonces |
+| --- | --- | --- |
+| Worked solution | wins every game | wins none: it sets `k₁ = k₂`, which is false here |
+| Starter, which returns 32 zero bytes | wins none | wins none |
+| Control with one signature only, `d = −s₁·(r₁ + s₁)⁻¹` | wins none: the nonce stays in its result | not run |
+
+Two details differ from ECDSA. The two `r` values are different even when the nonce repeats, because
+`r = (e + x₁) mod n` contains the message hash `e`. And the recovery needs only the two signatures and
+`n`: no message, no hash and no public key.
+
+An exception, a wrong return type or a timeout stops the run as an error and is never counted as a
+win. The result is about this lab's two signers, not about any real SM2 software.
+
+The signer, the key rule and the point arithmetic are the ones the exhibits use, in `src/sm2/`. The
+rules of the game are in `src/challenge/sm2-recovery.ts`. Python runs in the browser with Pyodide,
+which is served from this site and loaded only on the first run.
+
+**Python kit.** The panel links to `sm2-forge-python-kit.zip`, which plays the same games on your own
+computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with
+its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -75,6 +125,7 @@ npm test
 npm run build
 npm run test:e2e
 npm run test:a11y
+npm run test:challenge-mutations
 ```
 
 The Vite development URL is `http://localhost:5173/crypto-lab-sm2-forge/` when that port is free. Playwright builds and serves the production bundle on fleet-unique port `4607`.
@@ -88,15 +139,19 @@ The Vite development URL is `http://localhost:5173/crypto-lab-sm2-forge/` when t
 
 ## Build & Verify
 
-- **12 unit tests** under `src/**/*.test.ts` cover curve construction, ENTL/Z_A, signing, verification, both ciphertext orders, malformed C1 rejection, and nonce-reuse recovery.
+- **20 unit tests** under `src/**/*.test.ts` cover curve construction, ENTL/Z_A, signing, verification, both ciphertext orders, malformed C1 rejection, and nonce-reuse recovery. 8 of them are for the Challenge.
 - **2 published KAT fixtures** in [`src/sm2/fixtures.ts`](src/sm2/fixtures.ts) pin the SM2 components of GM/T 0003.5 / GB/T 32918.5-2017 Annex A and Annex C as taken from OpenSSL's executable fixtures. They are stored as the bare `r`/`s` and `C1`/`C2`/`C3` values, not as the reference DER container.
 - Every signature and encryption path is cross-checked with `@li0ard/sm2`; `sm-crypto` independently verifies the certificate-verification ID and both cipher-mode serializations.
-- **13 rendered claims tests** in [`e2e/claims.spec.ts`](e2e/claims.spec.ts) check the page's verdicts, retirement behavior, ENTL computation, order mismatch, both negative-claim fixtures, and that Continue leaves the destination heading on screen at 1280, 390 and 320 px.
-- **2 full accessibility drives** in [`e2e/a11y.spec.ts`](e2e/a11y.spec.ts) scan desktop and 380px states with axe, arithmetic text contrast, non-text contrast, keyboard reachability, focus visibility, and reflow checks.
+- **19 rendered claims tests** in [`e2e/claims.spec.ts`](e2e/claims.spec.ts) check the page's verdicts, retirement behavior, ENTL computation, order mismatch, both negative-claim fixtures, and that Continue leaves the destination heading on screen at 1280, 390 and 320 px.
+- **13 Challenge browser tests** in [`e2e/challenge.spec.ts`](e2e/challenge.spec.ts) run real Python in the page: starter, solution, control, the second exercise and programs that break a rule. `npm run test:e2e` runs them together with the claims tests.
+- **2 full accessibility drives** in [`e2e/a11y.spec.ts`](e2e/a11y.spec.ts) scan desktop and 380px states with axe, arithmetic text contrast, non-text contrast, keyboard reachability, focus visibility, and reflow checks, also with a finished Challenge run and with one that stopped on an error.
+- **10 tests for the Python kit** in [`python/tests/test_kit.py`](python/tests/test_kit.py) check its own separate Python version of SM2 and SM3. `npm test` runs them before the unit tests.
+- [`python/fixtures/sm2-recovery.json`](python/fixtures/sm2-recovery.json) holds values that the page and the kit must both reproduce: the Annex A signature, a nonce-reuse pair that the OpenSSL command line verified, and two signatures that OpenSSL made with its own random nonces.
+- **49 deliberate mistakes** in the rules of the Challenge are applied one at a time by `npm run test:challenge-mutations`. Each one changes the production build and makes a named test fail. The measured hashes are in `mutation-evidence-challenge.json`.
 
 ## Performance
 
-All arithmetic runs client-side with no network calls after the static assets load. The current production bundle is approximately 19 kB gzip JavaScript and 4 kB gzip CSS.
+All arithmetic runs client-side. After the static assets load, the page fetches only one more thing: Python for the Challenge (Pyodide, about 13 MB before transfer compression). It comes from this same site, and only on the first run. The current production bundle is approximately 46 kB gzip JavaScript and 7 kB gzip CSS, including the Challenge panel.
 
 ---
 

@@ -227,4 +227,18 @@ export async function driveAllStates(page: Page, viewportLabel: string): Promise
   await scanAt('danger control hover state');
   await page.getByRole('link', { name: 'View this project on GitHub' }).hover();
   await scanAt('top-bar link hover state');
+
+  // The Challenge stands below every step, so the scans above already cover it before its first
+  // run. Here every folded part is open, once with a finished batch and once with a run that
+  // stopped on an error. Neither program prints anything, so the output box stays hidden.
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge: a finished batch with every folded part open');
+  await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('Challenge: a run that stopped on an error');
 }

@@ -1,0 +1,44 @@
+{
+  "source": "GM/T 0003.5-2012 Annex A as printed in OpenSSL's test/sm2_internal_test.c; the other values were made for this Challenge",
+  "computed_with": "OpenSSL 3.0.13 30 Jan 2024 command line and a standalone Python script written from draft-shen-sm2-ecdsa-02, sections 5.2.1 and 5.3.1, that first reproduced the draft's appendix A.2 example 1 and Annex A. OpenSSL verified both signatures of reused_nonce and made both signatures of fresh_nonce.",
+  "encoding": "All numbers are 32 bytes in hexadecimal, most significant byte first. A public key is 04, x, y. A signature is r, then s.",
+  "signer_id": "1234567812345678",
+  "n": "fffffffeffffffffffffffffffffffff7203df6b21c6052b53bbf40939d54123",
+  "annex_a": {
+    "secret_key": "3945208f7b2144b13f36e38ac6d39f95889393692860b51a42fb81ef4df7c5b8",
+    "nonce": "59276e27d506861a16680f3ad9c02dccef3cc1fa3cdbe4ce6d54b80deac1bc21",
+    "message": "6d65737361676520646967657374",
+    "public_key": "0409f9df311e5421a150dd7d161e4bc5c672179fad1833fc076bb08ff356f35020ccea490ce26775a52dc6ea718cc1aa600aed05fbf35e084a6632f6072da9ad13",
+    "signature": "f5a03b0648d2c4630eeac513e1bb81a15944da3827d5b74143ac7eaceee720b3b1b6aa29df212fd8763182bc0d421ca1bb9038fd1f7f42d4840b69c485bbc1aa"
+  },
+  "reused_nonce": {
+    "secret_key": "79b6a3fd3547bda09989590fdbe112bb54352f9c4cf574d06051e7f13c455ad8",
+    "nonce": "445d41dbfa6e9029624615226e0c039e2865bff22edce4ab526fef12fd0ef7cf",
+    "public_key": "04147dc3f89c16daf9366de22979b97a4e33adfcd4fae695410aa87b40009a6d1232300c82635bd8674ad22724d992cce7c100526d2f2644d8bd50a3a0a2912606",
+    "message_1": "417070726f766520696e766f6963652031303432",
+    "signature_1": "d72b0c00e34fd379bd34629c5337da6a649087eb1adf539ef7f138930e1a909891c4f1e99669eab0354438b8af8ebd51092af56cb8f68bb57537a5007f2ce0a0",
+    "digest_1": "050a0d170ef40f0e59cfc7ccde903b1c31fe53d4aef737e6d938b44c47845f8a",
+    "message_2": "417070726f766520696e766f6963652039303031",
+    "signature_2": "ac37f69717339f3a5b4a061d6330e5f4828f6ba1ef57ef4bd8a98302f2e06e5a75b54d680b01f9c46bd6f1feefbf188e4559dd4a29c16b59ceb49d9e95664523",
+    "digest_2": "da16f7ac42d7dacef7e56b4dee8946a5c20116f6a535d8bf0dacf2c5661f7e6f",
+    "recovered_key": "79b6a3fd3547bda09989590fdbe112bb54352f9c4cf574d06051e7f13c455ad8",
+    "negated_key": "86495c01cab8425f6676a6f0241eed441dceafced4d0905af36a0c17fd8fe64b",
+    "one_signature_value": "a9c8229e72d48ec050c91d7e2dbe03e93978b5d845da2813e9faaabb2a4a3100"
+  },
+  "fresh_nonce": {
+    "secret_key": "6cce7f2cfd131c425f8205edcfabda6257e480fd20f6d25a938e1ae150f47842",
+    "nonce_1": "8cab292dd8e05de2688752d7069fa32ad4ad5b87b31c3382c147d0addba6ba4e",
+    "nonce_2": "509c3a0caffec0c8b268669ac62c924a443f513dea19a374f9bc3855dce905d6",
+    "public_key": "043889fe3db62b3f455894a2ac9a5e9ad5e7299395be6fe5dc6556c4e4c6788b7cb9d2e29739c45622ba5d94d23cac94836dbc6ca8ee3c67dd40f41d78a3c8bc69",
+    "message_1": "417070726f766520696e766f6963652031303432",
+    "signature_1": "445e7745181b3b677518991dd19c0eee95c9c7bed558e9a27427c34533fc36a950e9139a40cf4d6a0d48257f092c43c5c740b342ded688b0f8cdfa17ea28eaba",
+    "message_2": "417070726f766520696e766f6963652039303031",
+    "signature_2": "b02949c89dbe02a4ef08b6d4aac60f7a7cc3823d319393df9aa43505f021892afdd2ed45818c7b4966fde1e2d6e78a24431db8260887f54956c7b50b98156ecc",
+    "reuse_formula_value": "0d03e636d689a8c65cbc759fa39a40b5cc7aca9f76fe802a5b935c047c4cfdde"
+  },
+  "small_key": {
+    "secret_key": "0000000000000000000000000000000000000000000000000000000000000003",
+    "secret_key_plus_n": "fffffffeffffffffffffffffffffffff7203df6b21c6052b53bbf40939d54126",
+    "public_key": "04a97f7cd4b3c993b4be2daa8cdb41e24ca13f6bd945302244e26918f1d0509ebf530b5dd88c688ef5ccc5cec08a72150f7c400ee5cd045292aaacdd037458f6e6"
+  }
+}
