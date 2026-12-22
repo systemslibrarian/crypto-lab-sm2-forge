@@ -1,62 +1,78 @@
-name: Publish reviewed SM2 Forge decoder evidence
+name: Deploy to GitHub Pages
 
+# One workflow owns all three paths: main deploys, pull requests run the same
+# gate, and the explicit dispatch ships a Dependabot merge made by GITHUB_TOKEN.
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: sm2-forge-decoder-evidence-release-${{ github.sha }}
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
 
+# Scope the focused checks to this push of the reviewed lesson.
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify reviewed parent and changed files
+      - name: No reviewed-release bypass in any workflow
+        # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
+        # "reviewed release" path swapped the ordinary gate for a narrower
+        # substitute, so a green Pages run proved nothing about the unit,
+        # accessibility or mutation suites. This step greps the CHECKOUT, which is
+        # the point of putting it here: the sweep that removed those paths greped
+        # working trees last fetched eleven days earlier, so it read 41 labs as
+        # clean whose pins were already upstream and left 19 more carrying a live
+        # bypass on main. An earlier version of this comment blamed the publisher
+        # for re-adding them within hours; that was this sweep's own stale-clone
+        # error, not a re-add. The bracket in each pattern stops this step matching
+        # its own source.
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "7cc52186501249406e7c3a2fcedf9a14585ec962"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/lesson-reviewed-paths
-          printf '%s\n' .github/workflows/deploy.yml README.md e2e/decoder-wire-evidence.claims.spec.ts src/ui/app.ts | diff - /tmp/lesson-reviewed-paths
-          test "$(git rev-parse HEAD:README.md)" = "495e875a55a9af737b25a574947af286a91630a1"
-          test "$(git rev-parse HEAD:e2e/decoder-wire-evidence.claims.spec.ts)" = "cc4c8ad183ea8ff3f491b7f6de28420039a059e3"
-          test "$(git rev-parse HEAD:src/ui/app.ts)" = "faf502dc9c59f117af204c4c63045646c891f833"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+          if grep -rInE '[R]EVIEWED_FIX|[R]EVIEWED_PRESENTATION|[c]lassroom_release' .github/workflows; then
+            echo "::error::a reviewed-release flag is back in a workflow - the ordinary gate must not be skippable"
+            exit 1
+          fi
+          if grep -rInE 'github\.event\.[b]efore' .github/workflows; then
+            echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
+            exit 1
+          fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: npm exec -- vitest run src/sm2/sm2.test.ts --testNamePattern 'Annex A signature byte-for-byte|Annex C components byte-for-byte|round-trips both layouts'
-      - name: Verify maintenance against the standard workflow
-        run: |
-          set -euo pipefail
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          test "$(git hash-object .github/workflows/deploy.yml)" = "58796c785b858bdb07f15904cf8708a1fa80dce2"
-      - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - run: |
-          npm exec -- playwright test --project=claims --grep 'decoder evidence shows the selected ciphertext order|an empty C2 has identical wire bytes' --workers=1
-      - name: Verify reviewed production assets
-        run: |
-          set -euo pipefail
-          printf '%s\n' '6add89012804567db3b4b130e3a7619af74ff831aa55ba066788c5afd99c2ca2  dist/assets/index-1D4C608q.js' 'a61ba09339072016e4415ed602bebbba793270006d84e9460b85ac0cc28f474c  dist/assets/index-CT14bjid.css' 'e37a544877b4ee9b82c9668f473e5b68f64417d81c2d4cb9afed81e97dd25240  dist/assets/runtime-mOKfZ5zI.js' 'e5e45f552654637895a8662ff1b95c8a97afdc7792abc067b9fac4523aac1b9f  dist/index.html' '8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json' '22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs' 'e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm' 'f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  dist/pyodide/pyodide.mjs' '2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  dist/pyodide/python_stdlib.zip' '3cfa2412e015de78a5d9881c872c70fa38b5e8332d087c7116618886675acf45  dist/sm2-forge-python-kit.zip' > /tmp/lesson-reviewed.sha256
-          sha256sum --check /tmp/lesson-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 10
-      - name: Record deployment revision and run
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit and known-answer tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install chromium
+      - name: Accessibility gate
+        run: npm run test:a11y
+      - name: Claims suite
+        run: npm run test:e2e
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
@@ -64,8 +80,59 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+  dependabot-auto-merge:
+    needs: build
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - id: bump
+        name: Read the bump type from the pull request itself
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        # No third-party action in the merge path: the versions come from the pull
+        # request's own text, handed to the step by the triggering event payload --
+        # no PR re-query, so nothing here can fail on a rate limit or a token - and
+        # judged by an in-repo script that answers major / non-major / unknown.
+        # That text is attacker-controlled, so it reaches the script only through
+        # the env block above: an expression written inside this run block is
+        # substituted before bash reads the line, and a crafted title would become
+        # shell source. Only non-major merges; unknown waits for a person, which is
+        # what a grouped pull request with no versions, a retitled one, or an empty
+        # body all come to.
+        run: |
+          set -eu
+          node .github/scripts/bump-type.mjs | tee -a "$GITHUB_OUTPUT"
+      - name: Merge any bump whose gate went green
+        if: steps.bump.outputs.bump == 'non-major'
+        run: |
+          merged=""
+          for attempt in 1 2 3; do
+            if gh pr merge --squash --delete-branch "$PR_URL"; then
+              merged=1
+              break
+            fi
+            echo "merge attempt $attempt failed; base branch may have moved - retrying"
+            sleep 15
+          done
+          if [ -z "$merged" ]; then
+            echo "::warning::gate passed but the merge did not land after 3 attempts"
+            exit 0
+          fi
+          # A merge made with GITHUB_TOKEN raises no push event -- GitHub suppresses
+          # them so workflows cannot retrigger themselves -- so deploy would never run
+          # and the site would keep serving the previous build. Ask for it explicitly;
+          # a workflow_dispatch through the API is not suppressed. The dispatched run
+          # is the same gate-then-deploy pipeline, so a bad merge still ships nothing.
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
