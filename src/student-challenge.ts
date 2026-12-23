@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
@@ -127,5 +128,6 @@ export function mountSm2ForgeChallenge(panel: HTMLElement): StudentWorkspace {
     maxTrials: 20,
     pythonKit: { href: 'sm2-forge-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'sm2-forge-challenge.json',
+    onMount: addNativeKitNotice,
   });
 }

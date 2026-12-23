@@ -89,7 +89,8 @@ rules of the game are in `src/challenge/sm2-recovery.ts`. Python runs in the bro
 which is served from this site and loaded only on the first run.
 
 **Python kit.** The panel links to `sm2-forge-python-kit.zip`, which plays the same games on your own
-computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with
+computer. It needs Python 3.10 or newer and nothing else. Run only your own or trusted Python files.
+The native runner executes them with your local account’s permissions. Its source is in [`python/`](python/), with
 its own [README](python/README.md).
 
 ## What Can Go Wrong
