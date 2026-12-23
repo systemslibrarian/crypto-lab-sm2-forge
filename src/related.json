@@ -1,0 +1,7 @@
+[
+  { "id": "ecdsa-forge", "title": "ECDSA Forge" },
+  { "id": "schnorr-forge", "title": "Schnorr Forge" },
+  { "id": "nonce-lattice", "title": "Nonce Lattice" },
+  { "id": "tls-handshake", "title": "TLS Handshake" },
+  { "id": "world-hashes", "title": "World Hashes" }
+]

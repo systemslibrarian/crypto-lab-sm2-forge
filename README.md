@@ -131,13 +131,6 @@ npm run test:challenge-mutations
 
 The Vite development URL is `http://localhost:5173/crypto-lab-sm2-forge/` when that port is free. Playwright builds and serves the production bundle on fleet-unique port `4607`.
 
-## Related Demos
-
-- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/) — compare another nonce-sensitive elliptic-curve signature.
-- [Schnorr Forge](https://systemslibrarian.github.io/crypto-lab-schnorr-forge/) — compare linear signing and its nonce-reuse recovery.
-- [TLS Handshake](https://systemslibrarian.github.io/crypto-lab-tls-handshake/) — place RFC 8998's identifiers in TLS context.
-- [World Hashes](https://systemslibrarian.github.io/crypto-lab-world-hashes/) — inspect hash functions; this lab uses SM3 without dissecting it.
-
 ## Build & Verify
 
 - **20 unit tests** under `src/**/*.test.ts` cover curve construction, ENTL/Z_A, signing, verification, both ciphertext orders, malformed C1 rejection, and nonce-reuse recovery. 8 of them are for the Challenge.
@@ -164,8 +157,26 @@ All arithmetic runs client-side. After the static assets load, the page fetches 
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **SM2 deployment profile.** P. Yang. ShangMi (SM) Cipher Suites for TLS 1.3. RFC 8998, 2021. [doi:10.17487/RFC8998](https://doi.org/10.17487/RFC8998). A published SM2 signature and key-exchange deployment profile for TLS 1.3. This Informational RFC is not an IETF recommendation or a specification of SM2 encryption.
+- **Key recovery from partially known nonces.** P. Q. Nguyen, I. E. Shparlinski. The Insecurity of the Digital Signature Algorithm with Partially Known Nonces. Journal of Cryptology 15(3), Springer, 2002, pp. 151-176. [doi:10.1007/s00145-002-0021-3](https://doi.org/10.1007/s00145-002-0021-3). Gives a polynomial-time algorithm that recovers a DSA signer's private key from signatures when a small portion of the bits of each nonce is known, by way of lattice reduction and the hidden number problem. The nonce-reuse exhibit and the Challenge show the extreme case, one whole nonce used twice; this paper shows that knowing a few bits of every nonce is already enough.
+- **Weak nonces in deployed signers.** J. Breitner, N. Heninger. Biased Nonce Sense: Lattice Attacks Against Weak ECDSA Signatures in Cryptocurrencies. Financial Cryptography and Data Security (FC 2019), LNCS, Springer, 2019, pp. 3-20. [doi:10.1007/978-3-030-32101-7_1](https://doi.org/10.1007/978-3-030-32101-7_1). Lattice attacks on ECDSA signatures made with weak nonces, run against public signatures from Bitcoin, Ethereum and other systems, including SSH and HTTPS, to recover private keys. ECDSA's signing equation differs from SM2's, but the lesson is this lab's own: a signature that verifies says nothing about the nonce generator that made it.
+- **Side channels in a deployed SM2 implementation.** N. Tuveri, S. ul Hassan, C. Pereida García, B. B. Brumley. Side-Channel Analysis of SM2: A Late-Stage Featurization Case Study. Annual Computer Security Applications Conference (ACSAC 2018), ACM, 2018, pp. 147-160. [doi:10.1145/3274694.3274725](https://doi.org/10.1145/3274694.3274725). A security review of the SM2 signature and encryption code added to OpenSSL for its 1.1.1 release. Remote timing, cache timing and electromagnetic measurements show secret information leaking during signing and during decryption, and the authors propose and evaluate countermeasures. This lab's opening reference check states that passing the published vectors does not certify resistance to side channels; this paper shows what such leaks look like in SM2 code.
+- **Lattice key recovery against SM2 implementations.** J. Cao, Q. Cheng, J. Weng. EHNP Strikes Back: Analyzing SM2 Implementations. Progress in Cryptology - AFRICACRYPT 2022, LNCS, Springer, 2022, pp. 576-600. [doi:10.1007/978-3-031-17433-9_25](https://doi.org/10.1007/978-3-031-17433-9_25). Analyzes SM2 implementations with the extended hidden number problem (EHNP), a lattice method that turns side-channel information about scalar multiplication into recovery of the private key. It applies the partial-nonce approach of the Nguyen and Shparlinski paper above to SM2 itself.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/)
+- [Schnorr Forge](https://systemslibrarian.github.io/crypto-lab-schnorr-forge/)
+- [Nonce Lattice](https://systemslibrarian.github.io/crypto-lab-nonce-lattice/)
+- [TLS Handshake](https://systemslibrarian.github.io/crypto-lab-tls-handshake/)
+- [World Hashes](https://systemslibrarian.github.io/crypto-lab-world-hashes/)
+
+<!-- END GENERATED RELATED DEMOS -->

@@ -312,7 +312,6 @@ const APP_MARKUP = `
 
   <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 
-  <div class="related-links">Related: <a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/">ECDSA Forge</a> · <a href="https://systemslibrarian.github.io/crypto-lab-schnorr-forge/">Schnorr Forge</a> · <a href="https://systemslibrarian.github.io/crypto-lab-tls-handshake/">TLS Handshake</a></div>
   <footer class="scripture-footer"><p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p></footer>
 `;
 
