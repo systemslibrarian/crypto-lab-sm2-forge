@@ -20,18 +20,18 @@
   },
   "dependencies": {
     "@li0ard/sm3": "^0.1.1",
-    "@noble/curves": "^2.4.0"
+    "@noble/curves": "^2.5.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@li0ard/sm2": "^0.1.0",
-    "@playwright/test": "^1.64.1",
-    "@types/node": "^26.6.6",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
     "playwright": "^1.62.1",
-    "sm-crypto": "^0.5.8",
+    "sm-crypto": "^0.5.9",
     "typescript": "~5.9.3",
     "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }
