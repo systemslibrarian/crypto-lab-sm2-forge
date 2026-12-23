@@ -147,12 +147,6 @@ The Vite development URL is `http://localhost:5173/crypto-lab-sm2-forge/` when t
 
 All arithmetic runs client-side. After the static assets load, the page fetches only one more thing: Python for the Challenge (Pyodide, about 13 MB before transfer compression). It comes from this same site, and only on the first run. The current production bundle is approximately 46 kB gzip JavaScript and 7 kB gzip CSS, including the Challenge panel.
 
----
-
-*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
@@ -180,3 +174,9 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [World Hashes](https://systemslibrarian.github.io/crypto-lab-world-hashes/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

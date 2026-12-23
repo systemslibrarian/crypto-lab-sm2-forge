@@ -31,7 +31,8 @@
 
 html {
   background-color: var(--bg);
-  scroll-padding-top: 138px;
+  /* A jump to an exhibit, the Challenge or a #challenge link lands just under the sticky top bar. */
+  scroll-padding-top: 76px;
 }
 
 body {
@@ -47,19 +48,21 @@ body {
   line-height: 1.55;
 }
 
-#app a:where(:not(#challenge *)) {
+#app a:where(:not(#challenge *, .exhibit-strip-item)) {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
-#app {
+/* The page's one content column: #app (the hero, the strip, the exhibits and the Challenge), then Further reading,
+   Related demos and the verse, all with the same left and right edges. */
+.page-column {
   width: min(1220px, calc(100% - 2rem));
   margin: 0 auto;
-  padding-bottom: 3rem;
 }
 
-#app :is(button, input, textarea, select, summary, [tabindex]):where(:not(#challenge *)):focus-visible {
+/* A strip cell takes its focus ring inside its own edges (see .exhibit-strip-item:focus-visible). */
+#app :is(button, input, textarea, select, summary, [tabindex]):where(:not(#challenge *, .exhibit-strip-item)):focus-visible {
   outline: 3px solid var(--accent-text);
   outline-offset: 3px;
 }
@@ -132,65 +135,62 @@ body {
   display: none !important;
 }
 
-.pane-nav {
-  position: sticky;
-  top: 64px;
-  z-index: 20;
-  padding: 0.65rem 0;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(12px);
-}
-
-.pane-nav ol {
+/* ---- Exhibit strip: the three gated panes, then the Challenge ----
+   The panes keep their gate: a later pane's cell is a disabled button until the earlier checks pass, and the current
+   pane's cell carries aria-current="step". --strip-line is --control-border, the lab's control edge: 5.3:1 against the
+   page, 4.9:1 against a cell and 4.2:1 against a hovered cell. Each cell draws its own top and left line as a border
+   (the lab's non-text contrast gate reads borders), and the list draws the right and bottom edge. */
+.exhibit-strip { --strip-line: var(--control-border); margin: 1.25rem 0; }
+.exhibit-strip > ol {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  padding: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
   margin: 0;
+  padding: 0;
   list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
-
-.pane-tab {
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
   display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  width: 100%;
-  min-height: 52px;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--control-border);
-  border-radius: 7px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
   background: var(--surface);
-  color: var(--text-dim);
+  color: var(--text);
   font: inherit;
-  font-weight: 700;
+  font-size: .8rem;
+  line-height: 1.25;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
-
-.pane-tab span {
-  color: var(--accent-text);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.78rem;
-}
-
-.pane-tab.is-active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.pane-tab.is-active span {
-  color: var(--accent-ink);
-}
-
-.pane-tab:disabled {
-  border-color: var(--border);
-  color: #7d918c;
-  cursor: not-allowed;
-}
-
-.pane-tab:disabled span {
-  color: #7d918c;
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-dim); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.exhibit-strip-item[aria-current="step"] { border-bottom-color: var(--accent); }
+.exhibit-strip-item[aria-current="step"] .exhibit-strip-num { color: var(--accent); }
+/* A pane still locked behind its reference check: its words fade, its cell lines stay. */
+.exhibit-strip-item:disabled { color: #7d918c; cursor: not-allowed; }
+.exhibit-strip-item:disabled:hover { background: var(--surface); }
+.exhibit-strip-item:disabled .exhibit-strip-num { color: inherit; }
+@media (max-width: 760px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 .lab-main {
@@ -882,41 +882,7 @@ body {
   font-size: 0.78rem;
 }
 
-/* Related demos: the generated block after Further reading. Pill borders use --control-border so each link keeps a
-   3:1 boundary on the page. */
-.related-demos {
-  box-sizing: border-box;
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 0 auto 1.5rem;
-}
-.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
-.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
-.related-demos a {
-  display: inline-block;
-  padding: .4rem .75rem;
-  border: 1px solid var(--control-border);
-  border-radius: 999px;
-  color: var(--accent);
-  text-decoration: none;
-}
-.related-demos a:hover,
-.related-demos a:focus-visible { border-color: var(--accent); text-decoration: underline; }
-
-.scripture-footer {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  color: var(--text-dim);
-  font-size: 0.78rem;
-  text-align: center;
-}
-
 @media (max-width: 640px) {
-  html {
-    scroll-padding-top: 74px;
-  }
-
   .cl-hero {
     flex-direction: column;
   }
@@ -932,11 +898,6 @@ body {
     flex-basis: auto;
   }
 
-  .pane-nav {
-    position: static;
-  }
-
-  .pane-nav ol,
   .curve-grid,
   .signature-workbench,
   .order-cards,
@@ -945,10 +906,6 @@ body {
   .decoder-bench,
   .attack-controls {
     grid-template-columns: 1fr;
-  }
-
-  .pane-tab {
-    min-height: 44px;
   }
 
   .panel-heading,
@@ -978,7 +935,7 @@ body {
 }
 
 @media (max-width: 390px) {
-  #app {
+  .page-column {
     width: min(100% - 1rem, 1220px);
   }
 
@@ -1051,19 +1008,40 @@ body {
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-#further-reading, #further-reading * { box-sizing: border-box; }
+/* ---- The end of the page: Further reading and Related demos (generated by scripts/reading-sync.mjs from
+   src/reading.json and src/related.json), then the verse. They sit in .page-column after #app, so they have the
+   edges of the exhibits and the Challenge panel. Related-demo pills are outlined in --control-border so each keeps a
+   3:1 boundary on the page (5.3:1). ---- */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
 #further-reading {
-  width: calc(100% - 2rem);
-  max-width: 1100px;
-  margin: 1.5rem auto;
-  padding: 1rem;
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface);
-  color: var(--text);
-  overflow-wrap: anywhere;
 }
-#further-reading h2 { margin-top: 0; }
-#further-reading ul { padding-left: 1.25rem; list-style: disc; }
-#further-reading li + li { margin-top: 0.9rem; }
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
 #further-reading a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.12em; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--accent); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}

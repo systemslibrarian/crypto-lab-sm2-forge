@@ -127,11 +127,12 @@ const APP_MARKUP = `
 
   <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
 
-  <nav class="pane-nav" aria-label="SM2 Forge exhibits">
+  <nav class="exhibit-strip" aria-label="SM2 Forge exhibits">
     <ol role="list">
-      <li><button type="button" class="pane-tab is-active" data-pane-button="1" aria-current="step"><span>01</span> The Curve</button></li>
-      <li><button type="button" class="pane-tab" data-pane-button="2" disabled><span>02</span> The Signature</button></li>
-      <li><button type="button" class="pane-tab" data-pane-button="3" disabled><span>03</span> Ciphertext + Break</button></li>
+      <li><button type="button" class="exhibit-strip-item is-active" data-pane-button="1" aria-current="step"><span class="exhibit-strip-num" aria-hidden="true">01</span> The Curve</button></li>
+      <li><button type="button" class="exhibit-strip-item" data-pane-button="2" disabled><span class="exhibit-strip-num" aria-hidden="true">02</span> The Signature</button></li>
+      <li><button type="button" class="exhibit-strip-item" data-pane-button="3" disabled><span class="exhibit-strip-num" aria-hidden="true">03</span> Ciphertext + Break</button></li>
+      <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">04</span> Challenge</a></li>
     </ol>
   </nav>
 
@@ -311,8 +312,6 @@ const APP_MARKUP = `
   </main>
 
   <section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
-
-  <footer class="scripture-footer"><p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p></footer>
 `;
 
 export function renderApp(root: HTMLElement): void {
