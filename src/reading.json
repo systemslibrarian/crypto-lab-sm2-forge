@@ -13,7 +13,7 @@
     "catalogId": "CL18661",
     "checkedUtc": "2026-12-23",
     "label": "Key recovery from partially known nonces",
-    "note": "Gives a polynomial-time algorithm that recovers a DSA signer's private key from signatures when a small portion of the bits of each nonce is known, by way of lattice reduction and the hidden number problem. The nonce-reuse exhibit and the Challenge show the extreme case, one whole nonce used twice; this paper shows that knowing a few bits of every nonce is already enough."
+    "note": "Gives a polynomial-time algorithm that recovers a DSA signer's private key from signatures when a small portion of the bits of each nonce is known, by way of lattice reduction and the hidden number problem. The nonce-reuse exhibit and the Challenge need two signatures that share one whole nonce; this paper shows that a few known bits of each nonce, over enough signatures, already give the key away."
   },
   {
     "doi": "10.1007/978-3-030-32101-7_1",
@@ -37,6 +37,6 @@
     "catalogId": "CL30008",
     "checkedUtc": "2026-12-23",
     "label": "Lattice key recovery against SM2 implementations",
-    "note": "Analyzes SM2 implementations with the extended hidden number problem (EHNP), a lattice method that turns side-channel information about scalar multiplication into recovery of the private key. It applies the partial-nonce approach of the Nguyen and Shparlinski paper above to SM2 itself."
+    "note": "Analyzes SM2 implementations with the extended hidden number problem (EHNP), a lattice method that turns side-channel information about scalar multiplication into recovery of the private key. EHNP extends the hidden number problem used in the Nguyen and Shparlinski paper above, so this is that line of attack carried over to SM2 implementations."
   }
 ]
