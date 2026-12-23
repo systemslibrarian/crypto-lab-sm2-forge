@@ -19,7 +19,7 @@ export default defineConfig({
     },
     {
       name: 'claims',
-      testMatch: /(claims|challenge)\.spec\.ts/,
+      testMatch: /(claims|challenge|native-kit-notice)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
   ],
