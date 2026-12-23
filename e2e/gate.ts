@@ -182,8 +182,10 @@ export async function driveAllStates(page: Page, viewportLabel: string): Promise
   await page.getByRole('button', { name: 'Build Z_A and sign' }).click();
   await page.getByLabel(/Use the signer's current ID/).check();
   await expect(page.locator('#identity-verdict')).toContainText('PASS');
-  await page.locator('.equation-details > summary').click();
-  await expect(page.locator('.equation-details')).toHaveAttribute('open', '');
+  // The ciphertext pane has a disclosure of the same class; this one is the signature pane's.
+  const signatureEquation = page.locator('#pane-signature .equation-details');
+  await signatureEquation.locator('summary').click();
+  await expect(signatureEquation).toHaveAttribute('open', '');
   await scanAt('signature equation disclosure open');
 
   await page.getByRole('button', { name: 'Continue to ciphertext and nonce reuse' }).click();
