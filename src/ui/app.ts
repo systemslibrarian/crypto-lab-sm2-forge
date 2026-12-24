@@ -136,12 +136,12 @@ const APP_MARKUP = `
     </ol>
   </nav>
 
-  <main class="lab-main">
+  <main class="lab-main" id="lesson" tabindex="-1">
     <section class="pane" id="pane-curve" data-pane="1" aria-labelledby="curve-title" tabindex="-1">
       <div class="pane-intro">
         <p class="eyebrow">REFERENCE CHECK 01</p>
         <h2 id="curve-title">Check the specified curve against published examples</h2>
-        <p>SM2 is a public-key system standardized in China for signatures, encryption, and key exchange. This lab uses its required 256-bit prime-field curve, then checks the published signature and encryption examples before exposing any controls.</p>
+        <p>SM2 is a public-key system standardized in China for signatures, encryption, and key exchange. This lab uses its required 256-bit prime-field curve. The Signature workbench opens after both published examples pass. A signature that verifies under the signer ID unlocks the Ciphertext workbench.</p>
       </div>
       <div class="curve-grid">
         <div class="parameter-panel">
