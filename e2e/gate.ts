@@ -136,7 +136,8 @@ export async function boot(page: Page): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expectOneBanner(page);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('a.cl-skip-link')).toHaveAttribute('href', '#app');
+  await expect(page.locator('a.cl-skip-link')).toHaveAttribute('href', '#lesson');
+  await expect(page.locator('#lesson')).toHaveCount(1);
   await expect(page.locator('#app')).toHaveCount(1);
   await expect(page.locator('[data-theme-toggle], #theme-toggle, #themeToggle')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /The Signature/ })).toBeDisabled();
