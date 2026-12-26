@@ -207,8 +207,9 @@ const APP_MARKUP = `
             <div><span>s</span><code id="signature-s"></code></div>
           </div>
 
-          <fieldset class="verifier-choice">
-            <legend>Verifier identity</legend>
+          <fieldset class="verifier-choice" aria-describedby="verify-signer-id-note">
+            <legend>Signer ID used for verification</legend>
+            <p class="control-note" id="verify-signer-id-note">Both options supply the signer ID that the verifier uses to rebuild Z_A.</p>
             <label><input type="radio" name="verifier-id" value="same" checked /> Use the signer's current ID</label>
             <label><input type="radio" name="verifier-id" value="default" /> Use the certificate-verification ID <code>1234567812345678</code></label>
           </fieldset>
